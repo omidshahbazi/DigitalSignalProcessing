@@ -189,17 +189,13 @@ public:
 		return (0 < Value) - (Value < 0);
 	}
 
-	template <typename T>
-	static int32_t Round(T A, float Threshold)
+	template <typename Out, typename In>
+	static Out Round(In A)
 	{
-		ASSERT_ON_FLOATING_TYPE(T);
+		ASSERT_ON_FLOATING_TYPE(In);
+		ASSERT_ON_NOT_FLOATING_TYPE(Out);
 
-		T absA = Absolute(A);
-
-		if (absA - (int32_t)absA > Threshold)
-			return (int32_t)A + Sign(A);
-
-		return (int32_t)A;
+		return (Out)(A + (A >= 0 ? (In)0.5 : (In)-0.5));
 	}
 
 	template <typename T, typename U>

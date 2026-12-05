@@ -14,21 +14,20 @@ public:
 	constexpr explicit LinearGain(float Value)
 		: m_Value(Value)
 	{
-		ASSERT_VALUE_GREATER_EQUAL(m_Value, 0);
 	}
-	LinearGain(const dBGain &gain);
+	LinearGain(const dBGain& gain);
 
 	constexpr operator float(void) const
 	{
 		return m_Value;
 	}
 
-	LinearGain operator+(const LinearGain &Other)
+	LinearGain operator+(const LinearGain& Other)
 	{
 		return LinearGain(m_Value + Other.m_Value);
 	}
 
-	LinearGain operator-(const LinearGain &Other)
+	LinearGain operator-(const LinearGain& Other)
 	{
 		return LinearGain(m_Value - Other.m_Value);
 	}
@@ -49,8 +48,7 @@ public:
 	constexpr dBGain(void) = default;
 	constexpr explicit dBGain(float Value)
 		: m_Value(Value)
-	{
-	}
+	{}
 	dBGain(const LinearGain& gain);
 
 	constexpr operator float(void) const
@@ -58,21 +56,21 @@ public:
 		return m_Value;
 	}
 
-	dBGain operator+(const dBGain &Other)
+	dBGain operator+(const dBGain& Other)
 	{
 		return dBGain(m_Value + Other.m_Value);
 	}
 
-	dBGain operator-(const dBGain &Other)
+	dBGain operator-(const dBGain& Other)
 	{
 		return dBGain(m_Value - Other.m_Value);
 	}
 
-	static dBGain Interpolate(float Min, float Max, float Time)
+	static dBGain Interpolate(float Min, float Max, float Time, bool Linear = false)
 	{
-		return Interpolate(dBGain(Min), dBGain(Max), Time);
+		return Interpolate(dBGain(Min), dBGain(Max), Time, Linear);
 	}
-	static dBGain Interpolate(dBGain Min, dBGain Max, float Time);
+	static dBGain Interpolate(dBGain Min, dBGain Max, float Time, bool Linear = false);
 
 private:
 	float m_Value = 0;

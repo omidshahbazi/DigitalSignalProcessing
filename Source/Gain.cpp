@@ -19,7 +19,10 @@ dBGain::dBGain(const LinearGain& gain)
 	m_Value = Math::LinearTodB((float)gain);
 }
 
-dBGain dBGain::Interpolate(dBGain Min, dBGain Max, float Time)
+dBGain dBGain::Interpolate(dBGain Min, dBGain Max, float Time, bool Linear)
 {
+	if (Linear)
+		return (dBGain)Math::Lerp(Min, Max, Time);
+
 	return (dBGain)Math::Lerp((float)Min, (float)Max, Time);
 }

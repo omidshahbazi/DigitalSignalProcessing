@@ -88,7 +88,7 @@ class Constrained
 	STATIC_ASSERT(sizeof...(Constraints) > 0, "At least one constraint is required");
 
 public:
-	Constrained(void) = delete;   // explicit value required (see below)
+	Constrained(void) = delete;
 
 	Constrained(T Value)
 		: m_Value{ Validate(Value) }

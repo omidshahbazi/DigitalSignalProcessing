@@ -6,6 +6,12 @@
 #include "DigitalSignalProcessing/Gain.h"
 #include "DigitalSignalProcessing/ExtendedDataTypes.h"
 
+#define HANDLE_SUPPORTED_BIT_DEPTHS() \
+	HANDLE_BIT_DEPTH(8) \
+	HANDLE_BIT_DEPTH(16) \
+	HANDLE_BIT_DEPTH(24) \
+	HANDLE_BIT_DEPTH(32) \
+
 // Maximum number of classes that can be registered in a profile.
 static constexpr uint8_t MaxClassCount = 4;
 
@@ -23,10 +29,11 @@ enum class PacketSizes : uint8_t
 // Defines standard packet sizes used for USB endpoints.
 enum class BitDepths : uint8_t
 {
-	BitDepths8 = 8,   // 8 bits bit depth.
-	BitDepths16 = 16, // 16 bits bit depth.
-	BitDepths24 = 24, // 24 bits bit depth.
-	BitDepths32 = 32 // 32 bits bit depth.
+#define HANDLE_BIT_DEPTH(Value) BitDepths##Value = Value,
+
+	HANDLE_SUPPORTED_BIT_DEPTHS()
+
+#undef HANDLE_BIT_DEPTH
 };
 
 // Configuration parameters for the CDC (Communication Device Class).
