@@ -12,7 +12,7 @@ void ControlBase::SetPinMode(uint8_t Pin, IHAL::PinModes Mode)
 	m_HAL->SetPinMode(Pin, Mode);
 }
 
-float ControlBase::AnalogRead(uint8_t Pin) const
+cc_ratio_t ControlBase::AnalogRead(uint8_t Pin) const
 {
 	return m_HAL->AnalogRead(Pin);
 }

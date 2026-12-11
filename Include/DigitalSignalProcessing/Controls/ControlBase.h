@@ -27,7 +27,7 @@ protected:
 
 	void SetPinMode(uint8_t Pin, IHAL::PinModes Mode);
 
-	float AnalogRead(uint8_t Pin) const;
+	cc_ratio_t AnalogRead(uint8_t Pin) const;
 
 	bool DigitalRead(uint8_t Pin) const;
 

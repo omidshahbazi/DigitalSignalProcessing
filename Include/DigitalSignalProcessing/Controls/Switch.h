@@ -44,6 +44,8 @@ protected:
 
 private:
 	bool m_TurnedOn;
+	bool m_RawValue;
+	uint32_t m_RawChangedTime;
 	float m_TurnedOnTime;
 	float m_HeldTime;
 	StateChangedEventHandler m_OnStateChanged;

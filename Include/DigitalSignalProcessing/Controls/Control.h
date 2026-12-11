@@ -28,7 +28,7 @@ protected:
 		return m_Pin;
 	}
 
-	float AnalogRead(void) const;
+	cc_ratio_t AnalogRead(void) const;
 
 	bool DigitalRead(void) const;
 
@@ -36,7 +36,7 @@ protected:
 
 	void DigitalWrite(bool Value);
 
-	void PWMWrite(float Value);
+	void PWMWrite(cc_ratio_t Value);
 
 private:
 	uint8_t m_Pin;

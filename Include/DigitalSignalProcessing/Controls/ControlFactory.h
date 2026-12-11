@@ -31,26 +31,26 @@ public:
 		m_ControlCount = 0;
 	}
 
-	SingleLED* CreateSingleLED(uint8_t Pin)
+	SingleLED* CreateSingleLED(uint8_t Pin, bool UsePWM = false)
 	{
 		MarkGPIOAsUsed(Pin);
 
-		return Create<SingleLED>(m_HAL, Pin, ProcessRate);
+		return Create<SingleLED>(m_HAL, Pin, ProcessRate, UsePWM);
 	}
-	DualLED* CreateDualLED(uint8_t RedPin, uint8_t GreenPin)
+	DualLED* CreateDualLED(uint8_t RedPin, uint8_t GreenPin, bool UsePWM = false)
 	{
 		MarkGPIOAsUsed(RedPin);
 		MarkGPIOAsUsed(GreenPin);
 
-		return Create<DualLED>(m_HAL, RedPin, GreenPin, ProcessRate);
+		return Create<DualLED>(m_HAL, RedPin, GreenPin, ProcessRate, UsePWM);
 	}
-	TripleLED* CreateTripleLED(uint8_t RedPin, uint8_t GreenPin, uint8_t BluePin)
+	TripleLED* CreateTripleLED(uint8_t RedPin, uint8_t GreenPin, uint8_t BluePin, bool UsePWM = false)
 	{
 		MarkGPIOAsUsed(RedPin);
 		MarkGPIOAsUsed(GreenPin);
 		MarkGPIOAsUsed(BluePin);
 
-		return Create<TripleLED>(m_HAL, RedPin, GreenPin, BluePin, ProcessRate);
+		return Create<TripleLED>(m_HAL, RedPin, GreenPin, BluePin, ProcessRate, UsePWM);
 	}
 
 	Button* CreateButton(uint8_t Pin)

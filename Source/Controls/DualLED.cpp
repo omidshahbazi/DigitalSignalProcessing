@@ -3,11 +3,11 @@
 DualLED::DualLED(IHAL* HAL, uint8_t RedPin, uint8_t GreenPin, uint16_t UpdateRate, bool UsePWM)
 	: ControlBase(HAL, UpdateRate),
 	LEDBase(HAL),
-	m_LEDRed(HAL, RedPin, (UsePWM ? IHAL::PinModes::PWM : IHAL::PinModes::DigitalOutput), UpdateRate),
-	m_LEDGreen(HAL, GreenPin, (UsePWM ? IHAL::PinModes::PWM : IHAL::PinModes::DigitalOutput), UpdateRate),
+	m_LEDRed(HAL, RedPin, (UsePWM ? IHAL::PinModes::AnyPWM : IHAL::PinModes::DigitalOutput), UpdateRate),
+	m_LEDGreen(HAL, GreenPin, (UsePWM ? IHAL::PinModes::AnyPWM : IHAL::PinModes::DigitalOutput), UpdateRate),
 	m_UsePWM(UsePWM)
 {
-	IHAL::PinModes pinMode = (UsePWM ? IHAL::PinModes::PWM : IHAL::PinModes::DigitalOutput);
+	IHAL::PinModes pinMode = (UsePWM ? IHAL::PinModes::AnyPWM : IHAL::PinModes::DigitalOutput);
 	SetPinMode(RedPin, pinMode);
 	SetPinMode(GreenPin, pinMode);
 }

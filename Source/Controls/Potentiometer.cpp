@@ -18,7 +18,7 @@ void Potentiometer::Update(void)
 {
 	float prevValue = m_Value;
 
-	m_Value = Math::Clamp01(Math::Map(AnalogRead(), m_CalibrationMin, m_CalibrationMax, 0, 1));
+	m_Value = Math::Clamp01(Math::Map((float)AnalogRead(), m_CalibrationMin, m_CalibrationMax, 0, 1));
 
 	if (m_FilterSwings)
 	{

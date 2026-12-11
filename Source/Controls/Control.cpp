@@ -8,7 +8,7 @@ Control::Control(IHAL* HAL, uint8_t Pin, IHAL::PinModes Mode, uint16_t UpdateRat
 	SetPinMode(m_Pin, Mode);
 }
 
-float Control::AnalogRead(void) const
+cc_ratio_t Control::AnalogRead(void) const
 {
 	return ControlBase::AnalogRead(m_Pin);
 }
@@ -30,7 +30,7 @@ void Control::DigitalWrite(bool Value)
 	ControlBase::DigitalWrite(m_Pin, Value);
 }
 
-void Control::PWMWrite(float Value)
+void Control::PWMWrite(cc_ratio_t Value)
 {
 	ControlBase::PWMWrite(m_Pin, Value);
 }

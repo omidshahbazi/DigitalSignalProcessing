@@ -18,7 +18,9 @@ public:
 		AnalogInput = 0,
 		DigitalInput,
 		DigitalOutput,
-		PWM
+		DMAPWM,
+		TimerPWM,
+		AnyPWM
 	};
 
 public:
@@ -42,10 +44,7 @@ public:
 
 	virtual void SetPinMode(uint8_t Pin, PinModes Mode) = 0;
 
-	virtual void SetPWMResolution(cc_float<8, 16> Value) = 0;
-	virtual uint8_t GetPWMResolution(void) const = 0;
-
-	virtual float AnalogRead(uint8_t Pin) const = 0;
+	virtual cc_ratio_t AnalogRead(uint8_t Pin) const = 0;
 
 	virtual bool DigitalRead(uint8_t Pin) const = 0;
 	virtual void DigitalWrite(uint8_t Pin, bool Value) = 0;

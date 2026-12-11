@@ -1,7 +1,7 @@
 #include "DigitalSignalProcessing/Controls/SingleLED.h"
 
 SingleLED::SingleLED(IHAL* HAL, uint8_t Pin, uint16_t UpdateRate, bool UsePWM)
-	: Control(HAL, Pin, (UsePWM ? IHAL::PinModes::PWM : IHAL::PinModes::DigitalOutput), UpdateRate),
+	: Control(HAL, Pin, (UsePWM ? IHAL::PinModes::AnyPWM : IHAL::PinModes::DigitalOutput), UpdateRate),
 	LEDBase(HAL),
 	m_UsePWM(UsePWM)
 {}
