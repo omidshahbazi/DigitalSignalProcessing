@@ -6,21 +6,23 @@
 #include <cstdint>
 #endif
 
-#ifdef ENABLE_TYPE_CHECK
+#ifdef ENABLE_TYPE_TRAITS
 #include <type_traits>
 #endif
 
-#ifdef DEBUG
-#ifdef ENABLE_TYPE_CHECK
-#define ARE_TYPES_THE_SAME(A, B) std::is_same<A, B>()
-#else
-#define ARE_TYPES_THE_SAME(A, B) true
-#endif
+#ifdef ENABLE_TYPE_TRAITS
+#define ARE_TYPES_THE_SAME(A, B) std::is_same<A, B>::value
 #else
 #define ARE_TYPES_THE_SAME(A, B) true
 #endif
 
-#ifdef ENABLE_TYPE_CHECK
+#ifdef ENABLE_TYPE_TRAITS
+#define IS_INTEGRAL(A) std::is_integral<A>::value
+#else
+#define IS_INTEGRAL(A) false
+#endif
+
+#ifdef ENABLE_TYPE_TRAITS
 #define ASSERT_ON_ONLY_FLOAT_TYPE(T) static_assert(ARE_TYPES_THE_SAME(T, float), "T must be float")
 #define ASSERT_ON_FLOATING_TYPE(T) static_assert(ARE_TYPES_THE_SAME(T, float) || ARE_TYPES_THE_SAME(T, double), "T must be float or double")
 #define ASSERT_ON_NOT_FLOATING_TYPE(T) static_assert(!ARE_TYPES_THE_SAME(T, float) && !ARE_TYPES_THE_SAME(T, double), "T must not be float or double")
@@ -44,7 +46,7 @@ struct is_trivially_copyable
 {
 #if defined(__GNUC__) || defined(_MSC_VER)
 	static constexpr bool value = __is_trivially_copyable(T);
-#elif defined(ENABLE_TYPE_CHECK)
+#elif defined(ENABLE_TYPE_TRAITS)
 	static constexpr bool value = std::is_trivially_copyable<T>::value;
 #else
 	#error "Trivially copyable type check is not supported on this platform"

@@ -31,7 +31,7 @@ public:
 	{
 		m_CutoffFrequency = Value;
 
-		const T g = Math::Tan(Math::PI_VALUE * m_CutoffFrequency / SampleRate);
+		const T g = Math::Tan((T)Math::PI_VALUE * m_CutoffFrequency / SampleRate);
 
 		m_Alpha = g / (1 + g);
 	}

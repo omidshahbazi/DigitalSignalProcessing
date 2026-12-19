@@ -28,6 +28,7 @@ public:
 };
 
 #define FILTER_FORWARD_DECLARATION() \
-	using Filter<T, SampleRate>::Process;
+	typedef Filter<T, SampleRate> FilterBase; \
+	using FilterBase::Process;
 
 #endif

@@ -40,12 +40,11 @@ public:
 #endif
 	}
 
-	void SetData(NotNull<const T> Data, oc_float<0, MaxTaps> Length)
+	void SetData(NotNull<const float> Data, oc_float<0, MaxTaps> Length)
 	{
 #ifdef ARM_SIMD_FINITE_IMPULSE_RESPONSE
 		m_Instance.numTaps = Length;
 		m_Instance.pCoeffs = Data;
-		// arm_fir_init_f32(&m_Instance, Length, Data, m_State, FrameLength);
 #else
 		m_Coefficients = Data;
 		m_TapCount = Length;
@@ -102,7 +101,7 @@ private:
 	arm_fir_instance_f32 m_Instance;
 	T *m_State;
 #else
-	const T *m_Coefficients;
+	const float *m_Coefficients;
 	uint16_t m_TapCount;
 
 	T *m_DelayLine;

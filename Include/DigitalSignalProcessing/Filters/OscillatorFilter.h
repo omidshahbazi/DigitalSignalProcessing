@@ -29,7 +29,7 @@ public:
 
 	void SetSineWaveFunction(void)
 	{
-		SetFunction([](T Value) { return (T)Math::Sin(Value * Math::TWO_PI_VALUE); });
+		SetFunction([](T Value) { return (T)Math::Sin(Value * (T)Math::TWO_PI_VALUE); });
 	}
 
 	//void SetTriangleWaveFunction(void)

@@ -31,33 +31,44 @@ private:
 	class LookupTable
 	{
 	private:
-		static constexpr uint16_t Size = 512;
-		static constexpr float SinScale = (Size - 1) / TWO_PI_VALUE;
-		static constexpr float TanHRange = 3;
-		static constexpr float TanHScale = (Size - 1) / (2 * TanHRange);
+		static constexpr uint16_t SinSize = 512;
+		static constexpr float SinScale = (SinSize - 1) / TWO_PI_VALUE;
+
+		static constexpr uint16_t TanHSize = 1024;
+		static constexpr float TanHRange = 8;
+		static constexpr float TanHScale = (TanHSize - 1) / (2 * TanHRange);
+
+		static constexpr uint16_t ATanSize = 512;
 		static constexpr float ATanRange = 8;
-		static constexpr float ATanScale = (Size - 1) / (2 * ATanRange);
+		static constexpr float ATanScale = (ATanSize - 1) / (2 * ATanRange);
+
+		static constexpr uint16_t LogSize = 512;
 
 	public:
 		LookupTable(void)
 		{
 			static_assert(FastMath, "FastMath is not enabled");
 
-			for (uint16_t i = 0; i < Size; i++)
-			{
-				const float Ratio = (float)i / (Size - 1);
-
-				m_SinLUT[i] = std::sin(TWO_PI_VALUE * Ratio);
-				m_TanHLUT[i] = std::tanh(-TanHRange + (2 * TanHRange) * Ratio);
-				m_ATanLUT[i] = std::atan(-ATanRange + (2 * ATanRange) * Ratio);
-				m_LogLUT[i] = std::log(1 + Ratio);
+#define FILL_TABLE(Table, ValueExpression, Size) \
+			for (uint16_t i = 0; i < Size; i++) \
+			{ \
+				const float Ratio = (float)i / (Size - 1); \
+				Table[i] = ValueExpression; \
 			}
 
-			m_TanHLUT[0] = -1;
-			m_TanHLUT[Size - 1] = 1;
+			FILL_TABLE(m_SinLUT, std::sin((float)TWO_PI_VALUE * Ratio), SinSize);
 
+			FILL_TABLE(m_TanHLUT, std::tanh(-TanHRange + (2 * TanHRange) * Ratio), TanHSize);
+			m_TanHLUT[0] = -1;
+			m_TanHLUT[TanHSize - 1] = 1;
+
+			FILL_TABLE(m_ATanLUT, std::atan(-ATanRange + (2 * ATanRange) * Ratio), ATanSize);
 			m_ATanLUT[0] = -HALF_PI_VALUE;
-			m_ATanLUT[Size - 1] = HALF_PI_VALUE;
+			m_ATanLUT[ATanSize - 1] = HALF_PI_VALUE;
+
+			FILL_TABLE(m_LogLUT, std::log(1 + Ratio), LogSize);
+
+#undef FILL_TABLE
 		}
 
 		template <typename T>
@@ -65,13 +76,13 @@ private:
 		{
 			ASSERT_ON_FLOATING_TYPE(T);
 
-			Value = std::fmod(Value, TWO_PI_VALUE);
+			Value = std::fmod(Value, (T)TWO_PI_VALUE);
 			if (Value < 0)
-				Value += TWO_PI_VALUE;
+				Value += (T)TWO_PI_VALUE;
 
 			float pos = Value * SinScale;
 			uint16_t index = (uint16_t)pos;
-			uint16_t next = (index + 1) % Size;
+			uint16_t next = (index + 1) % SinSize;
 			float frac = pos - index;
 
 			return m_SinLUT[index] + (frac * (m_SinLUT[next] - m_SinLUT[index]));
@@ -80,7 +91,7 @@ private:
 		template <typename T>
 		inline T Cos(T Value) const
 		{
-			return Sin(Value + HALF_PI_VALUE);
+			return Sin(Value + (T)HALF_PI_VALUE);
 		}
 
 		template <typename T>
@@ -95,9 +106,9 @@ private:
 
 			float pos = (Value + TanHRange) * TanHScale;
 			uint16_t index = (uint16_t)pos;
-			if (index >= Size)
-				index = Size - 1;
-			uint16_t next = (index < Size - 1) ? index + 1 : index;
+			if (index >= TanHSize)
+				index = TanHSize - 1;
+			uint16_t next = (index < TanHSize - 1) ? index + 1 : index;
 			float frac = pos - index;
 
 			return m_TanHLUT[index] + (frac * (m_TanHLUT[next] - m_TanHLUT[index]));
@@ -115,9 +126,9 @@ private:
 
 			float pos = (Value + ATanRange) * ATanScale;
 			uint16_t index = (uint16_t)pos;
-			if (index >= Size)
-				index = Size - 1;
-			uint16_t next = (index < Size - 1) ? index + 1 : index;
+			if (index >= ATanSize)
+				index = ATanSize - 1;
+			uint16_t next = (index < ATanSize - 1) ? index + 1 : index;
 			float frac = pos - index;
 
 			return m_ATanLUT[index] + (frac * (m_ATanLUT[next] - m_ATanLUT[index]));
@@ -137,23 +148,23 @@ private:
 			f *= 2.0f;
 			n -= 1;
 
-			float pos = (f - 1.0f) * (Size - 1);
+			float pos = (f - 1.0f) * (LogSize - 1);
 			uint16_t index = (uint16_t)pos;
-			if (index > Size - 2)
-				index = Size - 2;
+			if (index > LogSize - 2)
+				index = LogSize - 2;
 
 			float frac = pos - index;
 
 			float result = m_LogLUT[index] + (frac * (m_LogLUT[index + 1] - m_LogLUT[index]));
 
-			return (T)(result + (n * LOG_NATURAL_2));
+			return (T)(result + (n * (float)LOG_NATURAL_2));
 		}
 
 	private:
-		float m_SinLUT[Size];
-		float m_TanHLUT[Size];
-		float m_ATanLUT[Size];
-		float m_LogLUT[Size];
+		float m_SinLUT[SinSize];
+		float m_TanHLUT[TanHSize];
+		float m_ATanLUT[ATanSize];
+		float m_LogLUT[LogSize];
 	};
 
 	static const LookupTable& GetLUT(void)
@@ -174,13 +185,16 @@ public:
 	template <typename T>
 	static T Absolute(T Value)
 	{
-		return fabs(Value);
+		return std::fabs(Value);
 	}
 
 	template <typename T, typename U>
 	static T Moderate(T X, U Y)
 	{
-		return fmod(X, Y);
+		if constexpr (IS_INTEGRAL(T))
+			return X % (T)Y;
+		else
+			return std::fmod(X, (T)Y);
 	}
 
 	template <typename T>
@@ -213,7 +227,7 @@ public:
 	template <typename T>
 	static T Ceil(T Value)
 	{
-		return ceil(Value);
+		return std::ceil(Value);
 	}
 
 	template <typename T, typename U, typename V>
@@ -243,7 +257,7 @@ public:
 	template <typename T>
 	static auto ClampExcluded0To1(T Value)
 	{
-		return Clamp(Value, EPSILON, 1);
+		return Clamp(Value, (T)EPSILON, 1);
 	}
 
 	template <typename T, typename U, typename V>
@@ -447,7 +461,7 @@ public:
 		ASSERT_ON_FLOATING_TYPE(T);
 
 		if constexpr (FastMath)
-			return Log2(Value) * 0.3010299956639812;
+			return Log2(Value) * (T)0.3010299956639812;
 		else
 			return (T)std::log10f(Value);
 	}
@@ -458,7 +472,7 @@ public:
 		ASSERT_ON_FLOATING_TYPE(T);
 
 		if constexpr (FastMath)
-			return (T)Power2(Value * 1.4426950408);
+			return Power2(Value * (T)1.4426950408);
 		else
 			return AccurateExponential(Value);
 	}
@@ -469,6 +483,12 @@ public:
 		ASSERT_ON_FLOATING_TYPE(T);
 
 		return (T)std::exp(Value);
+	}
+
+	template <typename T>
+	static T Sigmoid(T Value)
+	{
+		return (T)0.5 + ((T)0.5 * TanH((T)0.5 * Value));
 	}
 
 	template <typename T, typename U>
@@ -507,7 +527,7 @@ public:
 			return (T)v.f;
 		}
 		else
-			return (T)Power(2.0, Value);
+			return Power((T)2, Value);
 	}
 
 	template <typename T>
@@ -529,7 +549,7 @@ public:
 	{
 		ASSERT_ON_FLOATING_TYPE(T);
 
-		return (T)Power(10.0, Value / 20);
+		return Power((T)10, Value / 20);
 	}
 
 	template <typename T>
@@ -537,7 +557,7 @@ public:
 	{
 		ASSERT_ON_FLOATING_TYPE(T);
 
-		return (T)(20 * Log10(Value + EPSILON));
+		return 20 * Log10(Value + (T)EPSILON);
 	}
 
 	template <typename T>
@@ -545,7 +565,7 @@ public:
 	{
 		ASSERT_ON_FLOATING_TYPE(T);
 
-		return (T)Power(2, Value);
+		return Power((T)2, Value);
 	}
 
 	template <typename T>
@@ -577,7 +597,7 @@ public:
 	{
 		ASSERT_ON_FLOATING_TYPE(T);
 
-		const float angle = WetRatio * HALF_PI_VALUE;
+		const float angle = WetRatio * (float)HALF_PI_VALUE;
 		const T gainA = cosf(angle);
 		const T gainB = sinf(angle);
 
@@ -612,7 +632,7 @@ public:
 		}
 		else
 		{
-			const float InvRatio = 1.0 / Ratio;
+			const float InvRatio = 1.0f / Ratio;
 
 			for (uint16_t i = 0; i < Count - 1; ++i)
 			{
@@ -684,7 +704,7 @@ public:
 	{
 		ASSERT_ON_FLOATING_TYPE(T);
 
-		float window = 0.5 * (1 - Cos(TWO_PI_VALUE * Index / (SampleCount - 1)));
+		const T window = (T)0.5 * (1 - Cos((T)TWO_PI_VALUE * Index / (SampleCount - 1)));
 
 		return Value * window;
 	}
@@ -694,6 +714,40 @@ public:
 	{
 		for (uint16_t i = 0; i < Count; ++i)
 			Buffer[i] *= HannWindow(Buffer[i], i);
+	}
+
+	// Output = Matrix * Vector + Bias, for a row-major matrix whose RowCount is a multiple of 4.
+	// Four rows at a time keep four independent sums in flight so the FPU pipeline doesn't stall.
+	template <typename T>
+	static void MultiplyAdd(const T* Matrix, uint16_t RowCount, uint16_t ColumnCount, const T* Vector, const T* Bias, T* Output)
+	{
+		for (uint16_t r = 0; r < RowCount; r += 4)
+		{
+			const T* row0 = &Matrix[r * ColumnCount];
+			const T* row1 = row0 + ColumnCount;
+			const T* row2 = row1 + ColumnCount;
+			const T* row3 = row2 + ColumnCount;
+
+			T sum0 = Bias[r];
+			T sum1 = Bias[r + 1];
+			T sum2 = Bias[r + 2];
+			T sum3 = Bias[r + 3];
+
+			for (uint16_t c = 0; c < ColumnCount; ++c)
+			{
+				const T value = Vector[c];
+
+				sum0 += row0[c] * value;
+				sum1 += row1[c] * value;
+				sum2 += row2[c] * value;
+				sum3 += row3[c] * value;
+			}
+
+			Output[r] = sum0;
+			Output[r + 1] = sum1;
+			Output[r + 2] = sum2;
+			Output[r + 3] = sum3;
+		}
 	}
 };
 

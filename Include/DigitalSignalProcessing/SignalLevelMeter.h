@@ -57,9 +57,9 @@ public:
 
 	LinearGain GetRMS(void) const
 	{
-		double sum = 0;
+		T sum = 0;
 		for (uint16_t i = 0; i < SampleCount; ++i)
-			sum += Math::Power(m_Buffer[i], 2);
+			sum += m_Buffer[i] * m_Buffer[i];
 
 		return (LinearGain)Math::Max(0, Math::SquareRoot(sum / SampleCount));
 	}

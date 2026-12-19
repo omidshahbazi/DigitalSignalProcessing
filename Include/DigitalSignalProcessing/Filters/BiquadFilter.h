@@ -410,7 +410,7 @@ public:
 		const ValueType CosOmega = Math::Cos(Omega);
 		const ValueType SinOmega = Math::Sin(Omega);
 
-		const ValueType StageGain = Math::Power((ValueType)Quality, (ValueType)1 / StageCount);
+		const ValueType StageGain = Math::Power((float)Quality, 1.0f / StageCount);
 
 		Coefficients CoeffsArray[StageCount] = {};
 		for (uint8_t i = 0; i < StageCount; ++i)
@@ -440,7 +440,7 @@ public:
 	{
 		CHECK_CUTOFF_SLOPE_VALUE();
 
-		const ValueType A = Math::Power(10.0, (dBGain)Gain / (40 * StageCount));
+		const ValueType A = Math::Power(10.0f, (dBGain)Gain / (40 * StageCount));
 		const ValueType Omega = Math::TWO_PI_VALUE * (Frequency)Cutoff / SampleRate;
 		const ValueType CosOmega = Math::Cos(Omega);
 		const ValueType SinOmega = Math::Sin(Omega);
@@ -478,7 +478,7 @@ public:
 	{
 		CHECK_CUTOFF_SLOPE_VALUE();
 
-		const ValueType A = Math::Power(10.0, (dBGain)Gain / (40 * StageCount));
+		const ValueType A = Math::Power(10.0f, (dBGain)Gain / (40 * StageCount));
 		const ValueType Omega = Math::TWO_PI_VALUE * (Frequency)Cutoff / SampleRate;
 		const ValueType CosOmega = Math::Cos(Omega);
 		const ValueType SinOmega = Math::Sin(Omega);
@@ -519,7 +519,7 @@ public:
 		const Frequency Center = Band.GetCenter();
 		const QualityFactor Quality(Band, SampleRate);
 
-		const ValueType A = Math::Power(10.0, (dBGain)Gain / (40 * StageCount));
+		const ValueType A = Math::Power(10.0f, (dBGain)Gain / (40 * StageCount));
 		const ValueType Omega = Math::TWO_PI_VALUE * Center / SampleRate;
 		const ValueType CosOmega = Math::Cos(Omega);
 		const ValueType SinOmega = Math::Sin(Omega);
@@ -555,7 +555,7 @@ public:
 		const Frequency Center = Band.GetCenter();
 		const QualityFactor Quality(Band, SampleRate);
 
-		const ValueType A = Math::Power(10.0, (dBGain)Gain / (40 * StageCount));
+		const ValueType A = Math::Power(10.0f, (dBGain)Gain / (40 * StageCount));
 		const ValueType Omega = Math::TWO_PI_VALUE * Center / SampleRate;
 		const ValueType CosOmega = Math::Cos(Omega);
 		const ValueType SinOmega = Math::Sin(Omega);

@@ -396,5 +396,14 @@
     <ClInclude Include="Include\DigitalSignalProcessing\ExtendedDataTypes.h">
       <Filter>Include\DigitalSignalProcessing</Filter>
     </ClInclude>
+    <ClInclude Include="Include\DigitalSignalProcessing\Filters\GRUNetworkFilter.h">
+      <Filter>Include\DigitalSignalProcessing\Filters</Filter>
+    </ClInclude>
+    <ClInclude Include="Include\DigitalSignalProcessing\Filters\LSTMNetworkFilter.h">
+      <Filter>Include\DigitalSignalProcessing\Filters</Filter>
+    </ClInclude>
+    <ClInclude Include="Include\DigitalSignalProcessing\Filters\RecurrentNetworkFilter.h">
+      <Filter>Include\DigitalSignalProcessing\Filters</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
