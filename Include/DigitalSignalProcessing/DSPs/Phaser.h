@@ -27,11 +27,8 @@ public:
 		SetWetRate(0.5);
 	}
 
-	//(0ms, 3ms]
-	void SetDepth(float Value)
+	void SetDepth(oc_time_ns<0, 3 ms_to_ns> Value)
 	{
-		ASSERT_VALUE_RANGE_MAX_INCLUSIVE(Value, 0, 3 ms);
-
 		m_Depth = Value;
 	}
 	float GetDepth(void) const

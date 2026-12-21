@@ -45,7 +45,8 @@ static constexpr uint8_t BIT_DEPTH_COUNT = 4;
 #define KB *1024
 #define MB *1048576
 
-#define ns *0.000'001
+#define ns *0.000'000'001
+#define us *0.000'001
 #define ms *0.001
 
 #define SWAP_ENDIAN_16BIT(Value) ((Value >> 8) | ((Value & 0xFF) << 8))

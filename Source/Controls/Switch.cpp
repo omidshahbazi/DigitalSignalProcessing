@@ -14,10 +14,6 @@ Switch::Switch(IHAL* HAL, uint8_t Pin)
 	m_HeldTime(0)
 {
 	ASSERT(HAL->IsADigitalPin(Pin), "Pin %i is not an digital pin", Pin);
-
-	m_TurnedOn = DigitalRead();
-	m_RawValue = m_TurnedOn;
-	m_RawChangedTime = HAL->GetTimeSinceStartupMs();
 }
 
 void Switch::Update(void)

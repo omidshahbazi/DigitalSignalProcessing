@@ -35,7 +35,7 @@ public:
 
 		m_FrequencyEnvelope.SetAttackTime(5 ms);
 		m_FrequencyEnvelope.SetDecayTime(100 ms);
-		m_FrequencyEnvelope.SetSustainTime(100 ns);
+		m_FrequencyEnvelope.SetSustainTime(100 us);
 		m_FrequencyEnvelope.SetReleaseTime(300 ms);
 
 		m_BandPass.SetQualityFactor(QualityFactor(1));
@@ -45,7 +45,7 @@ public:
 		case Types::HiHat:
 			m_Envelope.SetAttackTime(5 ms);
 			m_Envelope.SetDecayTime(100 ms);
-			m_Envelope.SetSustainTime(100 ns);
+			m_Envelope.SetSustainTime(100 us);
 			m_Envelope.SetReleaseTime(0);
 
 			m_MaxCutoffFrequency = Frequency(8 KHz);
@@ -57,7 +57,7 @@ public:
 		case Types::Ride:
 			m_Envelope.SetAttackTime(5 ms);
 			m_Envelope.SetDecayTime(100 ms);
-			m_Envelope.SetSustainTime(100 ns);
+			m_Envelope.SetSustainTime(100 us);
 			m_Envelope.SetReleaseTime(800 ms);
 
 			m_MaxCutoffFrequency = Frequency(10 KHz);
@@ -70,7 +70,7 @@ public:
 		case Types::Crash:
 			m_Envelope.SetAttackTime(5 ms);
 			m_Envelope.SetDecayTime(100 ms);
-			m_Envelope.SetSustainTime(100 ns);
+			m_Envelope.SetSustainTime(100 us);
 			m_Envelope.SetReleaseTime(500 ms);
 
 			m_MaxCutoffFrequency = Frequency(12 KHz);

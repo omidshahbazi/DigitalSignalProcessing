@@ -17,8 +17,7 @@ public:
 		SetFeedback(dBGain(-6.02));
 	}
 
-	//[0, MaxDelayTime]
-	void SetDelayTime(float Value)
+	void SetDelayTime(cc_time_ns<0, MaxDelayTime s_to_ns> Value)
 	{
 		m_Buffer.SetTime(Value);
 	}

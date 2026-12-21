@@ -3,6 +3,7 @@
 #define OSCILATOR_FILTER_H
 
 #include "Filter.h"
+#include "DigitalSignalProcessing/ExtendedDataTypes.h"
 #include "DigitalSignalProcessing/Math.h"
 #include "DigitalSignalProcessing/FixedFunction.h"
 

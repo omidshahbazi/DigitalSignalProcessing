@@ -7,80 +7,27 @@
 
 typedef int64_t ConstraintValue_t;
 
-template<ConstraintValue_t V>
-struct Greater
-{
-	static constexpr ConstraintValue_t Value = V;
-	static constexpr const char* Operator = ">";
+#define DEFINE_CONDITIONAL_CONSTRAINTS(Name, Op) \
+template<ConstraintValue_t V, ConstraintValue_t Denominator = 1> \
+struct Name \
+{ \
+	STATIC_ASSERT(Denominator > 0, "Denominator must be positive"); \
+	static constexpr double Value = static_cast<double>(V) / Denominator; \
+	static constexpr const char* Operator = #Op; \
+	template<typename T> \
+	static constexpr bool Check(T X) \
+	{ \
+		STATIC_ASSERT(!IS_INTEGRAL(T) || Denominator == 1, "Denominator needs a floating point T"); \
+		STATIC_ASSERT(static_cast<T>(V) == V, "Constraint value not representable in T"); \
+		return X Op static_cast<T>(Value); \
+	} \
+}
 
-	template<typename T>
-	static constexpr bool Check(T X)
-	{
-		STATIC_ASSERT(static_cast<T>(V) == V, "Constraint value not representable in T");
-
-		return X > static_cast<T>(V);
-	}
-};
-
-template<ConstraintValue_t V>
-struct GreaterEqual
-{
-	static constexpr ConstraintValue_t Value = V;
-	static constexpr const char* Operator = ">=";
-
-	template<typename T>
-	static constexpr bool Check(T X)
-	{
-		STATIC_ASSERT(static_cast<T>(V) == V, "Constraint value not representable in T");
-
-		return X >= static_cast<T>(V);
-	}
-};
-
-template<ConstraintValue_t V>
-struct Less
-{
-	static constexpr ConstraintValue_t Value = V;
-	static constexpr const char* Operator = "<";
-
-	template<typename T>
-	static constexpr bool Check(T X)
-	{
-		STATIC_ASSERT(static_cast<T>(V) == V, "Constraint value not representable in T");
-
-		return X < static_cast<T>(V);
-	}
-};
-
-template<ConstraintValue_t V>
-struct LessEqual
-{
-	static constexpr ConstraintValue_t Value = V;
-	static constexpr const char* Operator = "<=";
-
-	template<typename T>
-	static constexpr bool Check(T X)
-	{
-		STATIC_ASSERT(static_cast<T>(V) == V, "Constraint value not representable in T");
-
-		return X <= static_cast<T>(V);
-	}
-};
-
-template<ConstraintValue_t V>
-struct NotEqual
-{
-	static constexpr ConstraintValue_t Value = V;
-	static constexpr const char* Operator = "!=";
-
-	template<typename T>
-	static constexpr bool Check(T X)
-	{
-		STATIC_ASSERT(static_cast<T>(V) == V, "Constraint value not representable in T");
-
-		return X != static_cast<T>(V);
-	}
-};
+DEFINE_CONDITIONAL_CONSTRAINTS(Greater, > );
+DEFINE_CONDITIONAL_CONSTRAINTS(GreaterEqual, >= );
+DEFINE_CONDITIONAL_CONSTRAINTS(Less, < );
+DEFINE_CONDITIONAL_CONSTRAINTS(LessEqual, <= );
+DEFINE_CONDITIONAL_CONSTRAINTS(NotEqual, != );
 
 template<typename T, typename... Constraints>
 class Constrained
@@ -121,7 +68,7 @@ private:
 	template<typename Constraint>
 	static void Validate(T Value)
 	{
-		ASSERT(Constraint::Check(Value), "Expected [%f] %s [%f]", static_cast<double>(Value), Constraint::Operator, static_cast<long long>(Constraint::Value));
+		ASSERT(Constraint::Check(Value), "Expected [%g] %s [%g]", static_cast<double>(Value), Constraint::Operator, Constraint::Value);
 	}
 
 	static T Validate(T Value)
@@ -143,16 +90,16 @@ using non_zero_value = Constrained<T, NotEqual<0>>;
 template<typename T>
 using positive_value = Constrained<T, Greater<0>>;
 
-template<typename T, ConstraintValue_t Min, ConstraintValue_t Max>
-using cc_range_value = Constrained<T, GreaterEqual<Min>, LessEqual<Max>>;
+template<typename T, ConstraintValue_t Min, ConstraintValue_t Max, ConstraintValue_t Denominator = 1>
+using cc_range_value = Constrained<T, GreaterEqual<Min, Denominator>, LessEqual<Max, Denominator>>;
 
-template<typename T, ConstraintValue_t Min, ConstraintValue_t Max>
-using oc_range_value = Constrained<T, Greater<Min>, LessEqual<Max>>;
+template<typename T, ConstraintValue_t Min, ConstraintValue_t Max, ConstraintValue_t Denominator = 1>
+using oc_range_value = Constrained<T, Greater<Min, Denominator>, LessEqual<Max, Denominator>>;
 
-template<typename T, ConstraintValue_t Min, ConstraintValue_t Max>
-using co_range_value = Constrained<T, GreaterEqual<Min>, Less<Max>>;
+template<typename T, ConstraintValue_t Min, ConstraintValue_t Max, ConstraintValue_t Denominator = 1>
+using co_range_value = Constrained<T, GreaterEqual<Min, Denominator>, Less<Max, Denominator>>;
 
-template<typename T, ConstraintValue_t Min, ConstraintValue_t Max>
-using oo_range_value = Constrained<T, Greater<Min>, Less<Max>>;
+template<typename T, ConstraintValue_t Min, ConstraintValue_t Max, ConstraintValue_t Denominator = 1>
+using oo_range_value = Constrained<T, Greater<Min, Denominator>, Less<Max, Denominator>>;
 
 #endif

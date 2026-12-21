@@ -3,6 +3,7 @@
 #define ATTACK_DECAY_SUSTAIN_RELEASE_ENVELOPE_FILTER_H
 
 #include "Filter.h"
+#include "DigitalSignalProcessing/ExtendedDataTypes.h"
 #include "DigitalSignalProcessing/Math.h"
 #include "DigitalSignalProcessing/Debug.h"
 
@@ -41,12 +42,9 @@ public:
 		SetReleaseTime(50 ms);
 	}
 
-	//[0, 1s]
 	// 0: Bypass
-	void SetAttackTime(float Value)
+	void SetAttackTime(cc_time_ns<0, 1 s_to_ns> Value)
 	{
-		ASSERT_VALUE_RANGE_ALL_INCLUSIVE(Value, 0, 1);
-
 		m_SegmentTime[(uint8_t)Segments::Attack] = Value;
 	}
 	float GetAttackTime(void) const
@@ -54,12 +52,9 @@ public:
 		return m_SegmentTime[(uint8_t)Segments::Attack];
 	}
 
-	//[0, 1s]
 	// 0: Bypass
-	void SetDecayTime(float Value)
+	void SetDecayTime(cc_time_ns<0, 1 s_to_ns> Value)
 	{
-		ASSERT_VALUE_RANGE_ALL_INCLUSIVE(Value, 0, 1);
-
 		m_SegmentTime[(uint8_t)Segments::Decay] = Value;
 	}
 	float GetDecayTime(void) const
@@ -67,12 +62,9 @@ public:
 		return m_SegmentTime[(uint8_t)Segments::Decay];
 	}
 
-	//[0, 1s]
 	// Positive: Auto Release Mode
-	void SetSustainTime(float Value)
+	void SetSustainTime(cc_time_ns<0, 1 s_to_ns> Value)
 	{
-		ASSERT_VALUE_RANGE_ALL_INCLUSIVE(Value, 0, 1);
-
 		m_SegmentTime[(uint8_t)Segments::Sustain] = Value;
 	}
 	float GetSustainTime(void) const
@@ -89,12 +81,9 @@ public:
 		return m_SustainLevel;
 	}
 
-	//[0, 1s]
 	// 0: Bypass
-	void SetReleaseTime(float Value)
+	void SetReleaseTime(cc_time_ns<0, 1 s_to_ns> Value)
 	{
-		ASSERT_VALUE_RANGE_ALL_INCLUSIVE(Value, 0, 1);
-
 		m_SegmentTime[(uint8_t)Segments::Release] = Value;
 	}
 	float GetReleaseTime(void) const
@@ -102,10 +91,9 @@ public:
 		return m_SegmentTime[(uint8_t)Segments::Release];
 	}
 
-	// [0, 100]
 	// 0: Full Linear Curve
 	// Positive: Log Curve
-	void SetCurve(pfloat Value)
+	void SetCurve(cc_float<0, 100> Value)
 	{
 		m_Curve = Value;
 	}

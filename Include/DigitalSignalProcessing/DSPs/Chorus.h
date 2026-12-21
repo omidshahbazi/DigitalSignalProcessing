@@ -15,8 +15,8 @@ public:
 		Flanger<T, SampleRate>::SetTime(50 ms);
 		Flanger<T, SampleRate>::SetFeedback(SILENCE_GAIN);
 	}
-	//0-3ms
-	void SetDepth(float Value)
+
+	void SetDepth(oc_time_ns<0, 3 ms_to_ns> Value)
 	{
 		Flanger<T, SampleRate>::SetDepth(Value);
 	}

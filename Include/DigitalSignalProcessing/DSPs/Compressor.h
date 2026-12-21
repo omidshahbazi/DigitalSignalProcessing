@@ -20,11 +20,8 @@ public:
 		SetMakeupGain(NORMAL_GAIN);
 	}
 
-	//[100ns, 500ms]
-	void SetAttackTime(float Value)
+	void SetAttackTime(cc_time_ns<100 us_to_ns, 500 ms_to_ns> Value)
 	{
-		ASSERT_VALUE_RANGE_ALL_INCLUSIVE(Value, 100 ns, 500 ms);
-
 		m_EnvelopeFollowerFilter.SetAttackTime(Value);
 	}
 	float GetAttackTime(void) const
@@ -32,11 +29,8 @@ public:
 		return m_EnvelopeFollowerFilter.GetAttackTime();
 	}
 
-	//[10ms, 2s]
-	void SetReleaseTime(float Value)
+	void SetReleaseTime(cc_time_ns<10 ms_to_ns, 2 s_to_ns> Value)
 	{
-		ASSERT_VALUE_RANGE_ALL_INCLUSIVE(Value, 10 ms, 2);
-
 		m_EnvelopeFollowerFilter.SetReleaseTime(Value);
 	}
 	float GetReleaseTime(void) const

@@ -3,6 +3,7 @@
 #define RESISTOR_CAPACITOR_FILTER_H
 
 #include "Filter.h"
+#include "DigitalSignalProcessing/ExtendedDataTypes.h"
 #include "DigitalSignalProcessing/Math.h"
 
 enum class ResistorCapacitorOrders : uint8_t

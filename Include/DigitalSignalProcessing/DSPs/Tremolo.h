@@ -27,7 +27,6 @@ public:
 		return m_Depth;
 	}
 
-	//(0Hz, 25Hz]
 	void SetRate(oc_Frequency<0, 25> Value)
 	{
 		m_Oscillator.SetFrequency(Value);
@@ -50,7 +49,7 @@ public:
 	{
 		for (uint8_t i = 0; i < Count; ++i)
 		{
-			T modulation = (1 - m_Depth) + (m_Depth * 0.5 * (1 + m_Oscillator.Process()));
+			T modulation = (1 - m_Depth) + (m_Depth * 0.5F * (1 + m_Oscillator.Process()));
 
 			Buffer[i] = Mix(Buffer[i], Buffer[i] * modulation);
 		}

@@ -3,6 +3,7 @@
 #define BUFFER_FILTER_H
 
 #include "Filter.h"
+#include "DigitalSignalProcessing/ExtendedDataTypes.h"
 #include "DigitalSignalProcessing/Math.h"
 #include "DigitalSignalProcessing/Memory.h"
 
@@ -10,9 +11,6 @@ template <typename T, uint32_t SampleRate, uint16_t MaxTime>
 class BufferFilter : public Filter<T, SampleRate>
 {
 	STATIC_ASSERT(0 < MaxTime, "Invalid MaxTime");
-
-public:
-	typedef cc_float<0, MaxTime> TimeRange;
 
 public:
 	BufferFilter(void)
@@ -40,7 +38,7 @@ public:
 		Memory::Deallocate(m_Buffer);
 	}
 
-	void SetTime(TimeRange Value)
+	void SetTime(cc_time_ns<0, MaxTime s_to_ns> Value)
 	{
 		m_Time = Value;
 
@@ -54,7 +52,7 @@ public:
 	}
 
 	//[0, Time]
-	void SetCurrentTime(TimeRange Value)
+	void SetCurrentTime(cc_time_ns<0, MaxTime s_to_ns> Value)
 	{
 		m_WriteBufferIndex = Value * SampleRate;
 

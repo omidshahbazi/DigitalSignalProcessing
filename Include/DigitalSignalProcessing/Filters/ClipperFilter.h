@@ -3,6 +3,7 @@
 #define CLIPPER_FILTER_H
 
 #include "Filter.h"
+#include "DigitalSignalProcessing/ExtendedDataTypes.h"
 #include "DigitalSignalProcessing/Math.h"
 
 template<typename T, uint32_t SampleRate>

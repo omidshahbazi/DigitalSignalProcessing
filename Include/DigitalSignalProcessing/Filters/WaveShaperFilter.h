@@ -3,10 +3,11 @@
 #define WAVE_SHAPER_FILTER_H
 
 #include "Filter.h"
+#include "DigitalSignalProcessing/ExtendedDataTypes.h"
 #include "DigitalSignalProcessing/Math.h"
 
-template <typename T>
-class WaveShaperFilter : public Filter<T, MIN_SAMPLE_RATE>
+template <typename T, uint32_t SampleRate>
+class WaveShaperFilter : public Filter<T, SampleRate>
 {
 public:
     struct TablePoints

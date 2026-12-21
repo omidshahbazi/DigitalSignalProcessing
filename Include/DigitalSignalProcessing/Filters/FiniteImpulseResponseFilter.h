@@ -3,6 +3,8 @@
 #define FINITE_IMPULSE_RESPONSE_FILTER_H
 
 #include "Filter.h"
+#include "DigitalSignalProcessing/NotNull.h"
+#include "DigitalSignalProcessing/ExtendedDataTypes.h"
 #include "DigitalSignalProcessing/Memory.h"
 
 #ifdef ARM_SIMD_FINITE_IMPULSE_RESPONSE
@@ -40,7 +42,7 @@ public:
 #endif
 	}
 
-	void SetData(NotNull<const float> Data, oc_float<0, MaxTaps> Length)
+	void SetData(NotNull<const float> Data, oc_uint16_t<0, MaxTaps> Length)
 	{
 #ifdef ARM_SIMD_FINITE_IMPULSE_RESPONSE
 		m_Instance.numTaps = Length;

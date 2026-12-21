@@ -3,6 +3,7 @@
 #define ENVELOPE_FOLLOWER_FILTER_H
 
 #include "Filter.h"
+#include "DigitalSignalProcessing/ExtendedDataTypes.h"
 #include "DigitalSignalProcessing/Math.h"
 #include "DigitalSignalProcessing/Debug.h"
 
@@ -21,11 +22,8 @@ public:
 		SetReleaseTime(10 ms);
 	}
 
-	//[100ns, 500ms]
-	void SetAttackTime(float Value)
+	void SetAttackTime(cc_time_ns<100 us_to_ns, 500 ms_to_ns> Value)
 	{
-		ASSERT_VALUE_RANGE_ALL_INCLUSIVE(Value, 100 ns, 500 ms);
-
 		m_AttackTime = Value;
 
 		m_AttackSlope = Math::AccurateExponential(-(1.0F / SampleRate) / m_AttackTime);
@@ -35,11 +33,8 @@ public:
 		return m_AttackTime;
 	}
 
-	//[5ms, 5s]
-	void SetReleaseTime(float Value)
+	void SetReleaseTime(cc_time_ns<5 ms_to_ns, 5 s_to_ns> Value)
 	{
-		ASSERT_VALUE_RANGE_ALL_INCLUSIVE(Value, 5 ms, 5);
-
 		m_ReleaseTime = Value;
 
 		m_ReleaseSlope = Math::AccurateExponential(-(1.0F / SampleRate) / m_ReleaseTime);

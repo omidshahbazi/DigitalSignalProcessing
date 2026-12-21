@@ -3,6 +3,7 @@
 #define NOISE_GATE_FILTER_H
 
 #include "EnvelopeFollowerFilter.h"
+#include "DigitalSignalProcessing/ExtendedDataTypes.h"
 #include "DigitalSignalProcessing/Math.h"
 #include "DigitalSignalProcessing/Debug.h"
 
@@ -21,11 +22,9 @@ public:
 		SetReleaseTime(200 ms);
 	}
 
-	//[100ns, 100ms]
-	void SetAttackTime(float Value)
+	//[100us, 100ms]
+	void SetAttackTime(cc_time_ns<100 us_to_ns, 100 ms_to_ns> Value)
 	{
-		ASSERT_VALUE_RANGE_ALL_INCLUSIVE(Value, 100 ns, 100 ms);
-
 		EnvelopeFollowerFilter<T, SampleRate>::SetAttackTime(Value);
 	}
 	float GetAttackTime(void) const
@@ -33,11 +32,8 @@ public:
 		return EnvelopeFollowerFilter<T, SampleRate>::GetAttackTime();
 	}
 
-	//[10ms, 2s]
-	void SetReleaseTime(float Value)
+	void SetReleaseTime(cc_time_ns<10 ms_to_ns, 2 s_to_ns> Value)
 	{
-		ASSERT_VALUE_RANGE_ALL_INCLUSIVE(Value, 10 ms, 2);
-
 		EnvelopeFollowerFilter<T, SampleRate>::SetReleaseTime(Value);
 	}
 	float GetReleaseTime(void) const

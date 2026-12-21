@@ -20,11 +20,8 @@ public:
 		SetRate(Frequency(1));
 	}
 	
-	//(0ms, 3ms]
-	void SetDepth(float Value)
+	void SetDepth(oc_time_ns<0, 3 ms_to_ns> Value)
 	{
-		ASSERT_VALUE_RANGE_MAX_INCLUSIVE(Value, 0, 3 ms);
-
 		m_Depth = Value;
 	}
 	float GetDepth(void) const
@@ -70,7 +67,7 @@ public:
 	}
 
 protected:
-	void SetTime(float Value)
+	void SetTime(cc_time_ns<0, 1 s_to_ns> Value)
 	{
 		m_Buffer.SetTime(Value);
 	}

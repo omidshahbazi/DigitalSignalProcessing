@@ -57,6 +57,23 @@ ALL_TYPES();
 HANDLE_TYPE(float, ratio);
 #undef HANDLE_TYPE
 
+// Long Long here is required because the compiler is treating the literal as an int and then converting it to a long long, which causes a warning.
+#define us_to_ns * 1'000LL
+#define ms_to_ns * 1'000'000LL
+#define s_to_ns * 1'000'000'000LL
+
+template<ConstraintValue_t Min, ConstraintValue_t Max>
+using oc_time_ns = oc_range_value<float, Min, Max, 1'000'000'000>;
+
+template<ConstraintValue_t Min, ConstraintValue_t Max>
+using co_time_ns = co_range_value<float, Min, Max, 1'000'000'000>;
+
+template<ConstraintValue_t Min, ConstraintValue_t Max>
+using cc_time_ns = cc_range_value<float, Min, Max, 1'000'000'000>;
+
+template<ConstraintValue_t Min, ConstraintValue_t Max>
+using oo_time_ns = oo_range_value<float, Min, Max, 1'000'000'000>;
+
 
 typedef cc_dBGain<-12, 12> dBGain_12;
 typedef cc_dBGain<-20, 20> dBGain_20;

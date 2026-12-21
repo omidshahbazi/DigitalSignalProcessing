@@ -16,7 +16,7 @@ public:
 	{
 		m_Envelope.SetAttackTime(10 ms);
 		m_Envelope.SetDecayTime(200 ms);
-		m_Envelope.SetSustainTime(100 ns);
+		m_Envelope.SetSustainTime(100 us);
 		m_Envelope.SetReleaseTime(300 ms);
 		m_Envelope.SetMinValue(0);
 		m_Envelope.SetMaxValue(1);

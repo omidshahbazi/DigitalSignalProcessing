@@ -3,6 +3,7 @@
 #define BIQUAD_FILTER_H
 
 #include "Filter.h"
+#include "DigitalSignalProcessing/ExtendedDataTypes.h"
 #include "DigitalSignalProcessing/Frequency.h"
 #include "DigitalSignalProcessing/Gain.h"
 #include "DigitalSignalProcessing/Math.h"

@@ -89,7 +89,7 @@ public:
 		m_MasterLineIsRecorded = false;
 	}
 
-	void SetTime(oc_float<0, MaxTime> Value)
+	void SetTime(oc_time_ns<0, MaxTime s_to_ns> Value)
 	{
 		m_Buffer.SetTime(Value);
 	}
@@ -98,8 +98,7 @@ public:
 		return m_Buffer.GetTime();
 	}
 
-	//(0, Time]
-	void SetCurrentTime(float Value)
+	void SetCurrentTime(oc_time_ns<0, MaxTime s_to_ns> Value)
 	{
 		ASSERT_VALUE_RANGE_MAX_INCLUSIVE(Value, 0, GetTime());
 
@@ -137,7 +136,7 @@ public:
 		return m_HighPassFilter.GetLowCutFrequency();
 	}
 
-	void SetHighCutFrequency(cc_Frequency<int16_t(5 KHz), MAX_FREQUENCY_VALUE> Value)
+	void SetHighCutFrequency(cc_Frequency<5 KHz, MAX_FREQUENCY_VALUE> Value)
 	{
 		m_LowPassFilter.SetCutoffFrequency((Frequency)Value);
 	}

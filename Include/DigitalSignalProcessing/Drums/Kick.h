@@ -13,7 +13,7 @@ class Kick : public DrumsPart<T, SampleRate>
 public:
 	Kick(void)
 	{
-		m_Envelope.SetAttackTime(100 ns);
+		m_Envelope.SetAttackTime(100 us);
 		m_Envelope.SetDecayTime(200 ms);
 		m_Envelope.SetSustainTime(200 ms);
 		m_Envelope.SetSustainLevel(1);
@@ -21,9 +21,9 @@ public:
 		m_Envelope.SetMinValue(0);
 		m_Envelope.SetMaxValue(1);
 
-		m_FrequencyEnvelope.SetAttackTime(100 ns);
+		m_FrequencyEnvelope.SetAttackTime(100 us);
 		m_FrequencyEnvelope.SetDecayTime(20 ms);
-		m_FrequencyEnvelope.SetSustainTime(100 ns);
+		m_FrequencyEnvelope.SetSustainTime(100 us);
 		m_FrequencyEnvelope.SetSustainLevel(1);
 		m_FrequencyEnvelope.SetReleaseTime(20 ms);
 		m_FrequencyEnvelope.SetMinValue(60);

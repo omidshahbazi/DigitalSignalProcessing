@@ -3,6 +3,7 @@
 #define ATTACK_DECAY_ENVELOPE_FILTER_H
 
 #include "Filter.h"
+#include "DigitalSignalProcessing/ExtendedDataTypes.h"
 #include "DigitalSignalProcessing/Math.h"
 #include "DigitalSignalProcessing/Debug.h"
 
@@ -36,11 +37,8 @@ public:
 		SetDecayTime(50 ms);
 	}
 
-	//(0, 1s]
-	void SetAttackTime(float Value)
+	void SetAttackTime(oc_time_ns<0, 1 s_to_ns> Value)
 	{
-		ASSERT_VALUE_RANGE_MAX_INCLUSIVE(Value, 0, 1);
-
 		m_SegmentTime[(uint8_t)Segments::Attack] = Value;
 		if (m_CurrSegment == Segments::Attack)
 			PrepareSegment();
@@ -50,11 +48,8 @@ public:
 		return m_SegmentTime[(uint8_t)Segments::Attack];
 	}
 
-	//(0, 1s]
-	void SetDecayTime(float Value)
+	void SetDecayTime(oc_time_ns<0, 1 s_to_ns> Value)
 	{
-		ASSERT_VALUE_RANGE_MAX_INCLUSIVE(Value, 0, 1);
-
 		m_SegmentTime[(uint8_t)Segments::Decay] = Value;
 		if (m_CurrSegment == Segments::Decay)
 			PrepareSegment();
