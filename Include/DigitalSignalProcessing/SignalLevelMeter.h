@@ -52,7 +52,7 @@ public:
 
 	LinearGain GetPeak(void) const
 	{
-		return (LinearGain)Math::Max(GetMax(), Math::Absolute(GetMin()));
+		return (LinearGain)Math::Max((float)GetMax(), Math::Absolute((float)GetMin()));
 	}
 
 	LinearGain GetRMS(void) const
@@ -78,7 +78,13 @@ public:
 
 	void Print(void) const
 	{
-		Log::WriteInfo("Samples Min: %fdB Max: %fdB Mean: %fdB Peak: %fdB Crest Factor: %fdB", dBGain(GetMin()), dBGain(GetMax()), dBGain(GetMean()), dBGain(GetPeak()), GetCrestFactor());
+		float min = dBGain(GetMin());
+		float max = dBGain(GetMax());
+		float mean = dBGain(GetMean());
+		float peak = dBGain(GetPeak());
+		float crestFactor = GetCrestFactor();
+
+		Log::WriteInfo("Samples Min: " FLOAT_FORMAT "dB Max: " FLOAT_FORMAT "dB Mean: " FLOAT_FORMAT "dB Peak: " FLOAT_FORMAT "dB Crest Factor: " FLOAT_FORMAT "dB", FLOAT_VALUE(min), FLOAT_VALUE(max), FLOAT_VALUE(mean), FLOAT_VALUE(peak), FLOAT_VALUE(crestFactor));
 	}
 
 private:

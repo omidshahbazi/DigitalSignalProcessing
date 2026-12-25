@@ -2,6 +2,8 @@
 
 #include "DataTypes.h"
 
+#define ENABLE_FLOAT_FORMAT_LOGGING
+
 #define STATIC_ASSERT(Expression, Message) static_assert(Expression, Message)
 #define STATIC_BREAK(Message) STATIC_ASSERT(false, Message)
 #define STATIC_NOT_IMPLEMENTED() STATIC_BREAK("Not Implemented.")

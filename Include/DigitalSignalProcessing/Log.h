@@ -5,6 +5,25 @@
 #include "Bitwise.h"
 #include "FixedFunction.h"
 #include <stdio.h>
+#include <cmath>
+
+#ifdef ENABLE_FLOAT_FORMAT_LOGGING
+
+#define FLOAT_FORMAT "%s%i.%03i"
+#define FLOAT_VALUE(Value) ((Value) < 0 ? "-" : ""), (int)std::fabs((float)(Value)), (int)((std::fabs((float)(Value)) - (int)std::fabs((float)(Value))) * 1000)
+
+#define DOUBLE_FORMAT "%s%i.%06i"
+#define DOUBLE_VALUE(Value) ((Value) < 0 ? "-" : ""), (int)std::abs((double)(Value)), (int)((std::abs((double)(Value)) - (int)std::abs((double)(Value))) * 1000000)
+
+#else
+
+#define FLOAT_FORMAT "%s"
+#define FLOAT_VALUE(Value) ((void)sizeof(Value), "?")
+
+#define DOUBLE_FORMAT "%s"
+#define DOUBLE_VALUE(Value) ((void)sizeof(Value), "?")
+
+#endif
 
 class Log
 {

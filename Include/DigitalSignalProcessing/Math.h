@@ -492,11 +492,10 @@ public:
 	}
 
 	template <typename T, typename U>
-	static auto Power(T Value, U N) -> decltype(Value* N)
+	static auto Power(T Value, U N)
 	{
-		ASSERT_ON_FLOATING_TYPE(T);
-
-		return (T)std::pow(Value, N);
+		// Don't use std::pow for integer powers, it's slow and heavy
+		return powf(Value, N);
 	}
 
 	template <typename T>

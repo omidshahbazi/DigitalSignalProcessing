@@ -51,6 +51,8 @@ private:
 	float m_DefaultMinValue;
 	float m_DefaultMaxValue;
 	float m_DefaultRate;
+
+	float m_StartTime;
 };
 
 #endif

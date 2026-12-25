@@ -23,10 +23,29 @@ public:
 		m_OnChanged = Listener;
 	}
 
-	void SetCalibrationValues(float Min, float Max)
+	void SetCalibrationValues(cc_ratio_t Min, cc_ratio_t Max)
 	{
+		ASSERT_VALUE_LESS_EQUAL(Min, Max);
+
 		m_CalibrationMin = Min;
 		m_CalibrationMax = Max;
+	}
+
+	// Number of decimals to keep, the rest is cut off (0.968 with 2 becomes 0.96)
+	void SetPrecision(cc_uint8_t<1, 4> Precision);
+	uint8_t GetPrecision(void) const
+	{
+		return m_Precision;
+	}
+
+	float GetCalibrationMin(void) const
+	{
+		return m_CalibrationMin;
+	}
+
+	float GetCalibrationMax(void) const
+	{
+		return m_CalibrationMax;
 	}
 
 protected:
@@ -38,6 +57,8 @@ private:
 	float m_Value;
 	float m_CalibrationMin;
 	float m_CalibrationMax;
+	uint8_t m_Precision;
+	float m_PrecisionScale;
 	EventHandler m_OnChanged;
 };
 
