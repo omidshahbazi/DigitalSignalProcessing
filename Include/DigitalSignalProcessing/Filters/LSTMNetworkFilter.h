@@ -101,22 +101,30 @@ public:
 			for (uint16_t r = 0; r < rowCount; ++r)
 				gates[r] += m_InputWeights[r * inputColumnCount] * input;
 
-			const T* inputGate = gates;
-			const T* forgetGate = &gates[hiddenSize];
-			const T* cellGate = &gates[2 * hiddenSize];
-			const T* outputGate = &gates[3 * hiddenSize];
+			T* inputGate = gates;
+			T* forgetGate = &gates[hiddenSize];
+			T* cellGate = &gates[2 * hiddenSize];
+			T* outputGate = &gates[3 * hiddenSize];
+
+			Math::Sigmoid(inputGate, 2 * hiddenSize); // The forget gate is right after it
+			Math::TanH(cellGate, hiddenSize);
+			Math::Sigmoid(outputGate, hiddenSize);
+
+			for (uint8_t j = 0; j < hiddenSize; ++j)
+			{
+				m_Cell[j] = (forgetGate[j] * m_Cell[j]) + (inputGate[j] * cellGate[j]);
+				m_Hidden[j] = m_Cell[j];
+			}
+
+			Math::TanH(m_Hidden, hiddenSize);
 
 			T output = m_OutputBias + (m_Skip * input);
 
 			for (uint8_t j = 0; j < hiddenSize; ++j)
 			{
-				const T cell = (Math::Sigmoid(forgetGate[j]) * m_Cell[j]) + (Math::Sigmoid(inputGate[j]) * Math::TanH(cellGate[j]));
-				m_Cell[j] = cell;
+				m_Hidden[j] *= outputGate[j];
 
-				const T h = Math::Sigmoid(outputGate[j]) * Math::TanH(cell);
-				m_Hidden[j] = h;
-
-				output += m_OutputWeights[j] * h;
+				output += m_OutputWeights[j] * m_Hidden[j];
 			}
 
 			// Restart from silence instead of breaking the rest of the chain

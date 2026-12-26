@@ -31,147 +31,129 @@ private:
 	class LookupTable
 	{
 	private:
-		static constexpr uint16_t SinSize = 512;
-		static constexpr float SinScale = (SinSize - 1) / TWO_PI_VALUE;
+		// The values of a function between Minimum and Maximum, anything outside is clamped
+		template <uint16_t Size>
+		class Table
+		{
+		public:
+			template <typename F>
+			Table(float Minimum, float Maximum, F Function)
+				: m_Minimum(Minimum),
+				m_Scale((Size - 1) / (Maximum - Minimum))
+			{
+				for (uint16_t i = 0; i < Size; ++i)
+					m_Values[i] = Function(Minimum + (i / m_Scale));
+			}
 
-		static constexpr uint16_t TanHSize = 1024;
-		static constexpr float TanHRange = 8;
-		static constexpr float TanHScale = (TanHSize - 1) / (2 * TanHRange);
+			float Get(float Value) const
+			{
+				return Read(GetPosition(Value));
+			}
 
-		static constexpr uint16_t ATanSize = 512;
-		static constexpr float ATanRange = 8;
-		static constexpr float ATanScale = (ATanSize - 1) / (2 * ATanRange);
+			float GetPosition(float Value) const
+			{
+				constexpr float LastPosition = (Size - 1) - 0.001f; // Keeps the next value inside the table
 
-		static constexpr uint16_t LogSize = 512;
+				return std::fmin(std::fmax((Value - m_Minimum) * m_Scale, 0.0f), LastPosition);
+			}
+
+			float Read(float Position) const
+			{
+				const int32_t index = (int32_t)Position;
+				const float* value = &m_Values[index];
+
+				return value[0] + ((Position - index) * (value[1] - value[0]));
+			}
+
+		private:
+			float m_Minimum;
+			float m_Scale;
+			float m_Values[Size];
+		};
 
 	public:
 		LookupTable(void)
+			: m_Sin(0, 1, [](float Turn) { return std::sin(Turn * (float)TWO_PI_VALUE); }),
+			m_TanH(-8, 8, [](float Value) { return std::tanh(Value); }),
+			m_ATan(0, 1, [](float Value) { return std::atan(Value); }),
+			m_Log(1, 2, [](float Value) { return std::log(Value); })
 		{
 			static_assert(FastMath, "FastMath is not enabled");
+		}
 
-#define FILL_TABLE(Table, ValueExpression, Size) \
-			for (uint16_t i = 0; i < Size; i++) \
-			{ \
-				const float Ratio = (float)i / (Size - 1); \
-				Table[i] = ValueExpression; \
+		float Sin(float Value) const
+		{
+			const float turn = Value * (float)(1 / TWO_PI_VALUE);
+
+			return m_Sin.Get(turn - std::floor(turn));
+		}
+
+		float Cos(float Value) const
+		{
+			const float half = Sin(Value * 0.5f);
+
+			return 1 - (2 * half * half);
+		}
+
+		float TanH(float Value) const
+		{
+			return m_TanH.Get(Value);
+		}
+
+		// Works on four values at a time, so the FPU doesn't wait for each result
+		void TanH(float* Buffer, uint16_t Count) const
+		{
+			for (uint16_t i = 0; i < Count; i += 4)
+			{
+				const float pos0 = m_TanH.GetPosition(Buffer[i]);
+				const float pos1 = m_TanH.GetPosition(Buffer[i + 1]);
+				const float pos2 = m_TanH.GetPosition(Buffer[i + 2]);
+				const float pos3 = m_TanH.GetPosition(Buffer[i + 3]);
+
+				const float value0 = m_TanH.Read(pos0);
+				const float value1 = m_TanH.Read(pos1);
+				const float value2 = m_TanH.Read(pos2);
+				const float value3 = m_TanH.Read(pos3);
+
+				Buffer[i] = value0;
+				Buffer[i + 1] = value1;
+				Buffer[i + 2] = value2;
+				Buffer[i + 3] = value3;
 			}
-
-			FILL_TABLE(m_SinLUT, std::sin((float)TWO_PI_VALUE * Ratio), SinSize);
-
-			FILL_TABLE(m_TanHLUT, std::tanh(-TanHRange + (2 * TanHRange) * Ratio), TanHSize);
-			m_TanHLUT[0] = -1;
-			m_TanHLUT[TanHSize - 1] = 1;
-
-			FILL_TABLE(m_ATanLUT, std::atan(-ATanRange + (2 * ATanRange) * Ratio), ATanSize);
-			m_ATanLUT[0] = -HALF_PI_VALUE;
-			m_ATanLUT[ATanSize - 1] = HALF_PI_VALUE;
-
-			FILL_TABLE(m_LogLUT, std::log(1 + Ratio), LogSize);
-
-#undef FILL_TABLE
 		}
 
-		template <typename T>
-		inline T Sin(T Value) const
+		float ATan(float Value) const
 		{
-			ASSERT_ON_FLOATING_TYPE(T);
+			const float magnitude = std::fabs(Value);
+			const float angle = (magnitude <= 1) ? m_ATan.Get(magnitude) : ((float)HALF_PI_VALUE - m_ATan.Get(1 / magnitude));
 
-			Value = std::fmod(Value, (T)TWO_PI_VALUE);
-			if (Value < 0)
-				Value += (T)TWO_PI_VALUE;
-
-			float pos = Value * SinScale;
-			uint16_t index = (uint16_t)pos;
-			uint16_t next = (index + 1) % SinSize;
-			float frac = pos - index;
-
-			return m_SinLUT[index] + (frac * (m_SinLUT[next] - m_SinLUT[index]));
+			return std::copysign(angle, Value);
 		}
 
-		template <typename T>
-		inline T Cos(T Value) const
+		float Log(float Value) const
 		{
-			return Sin(Value + (T)HALF_PI_VALUE);
-		}
-
-		template <typename T>
-		inline T TanH(T Value) const
-		{
-			ASSERT_ON_FLOATING_TYPE(T);
-
-			if (Value <= -TanHRange)
-				return -1;
-			if (Value >= TanHRange)
-				return 1;
-
-			float pos = (Value + TanHRange) * TanHScale;
-			uint16_t index = (uint16_t)pos;
-			if (index >= TanHSize)
-				index = TanHSize - 1;
-			uint16_t next = (index < TanHSize - 1) ? index + 1 : index;
-			float frac = pos - index;
-
-			return m_TanHLUT[index] + (frac * (m_TanHLUT[next] - m_TanHLUT[index]));
-		}
-
-		template <typename T>
-		inline T ATan(T Value) const
-		{
-			ASSERT_ON_FLOATING_TYPE(T);
-
-			if (Value <= -ATanRange)
-				return -HALF_PI_VALUE;
-			if (Value >= ATanRange)
-				return HALF_PI_VALUE;
-
-			float pos = (Value + ATanRange) * ATanScale;
-			uint16_t index = (uint16_t)pos;
-			if (index >= ATanSize)
-				index = ATanSize - 1;
-			uint16_t next = (index < ATanSize - 1) ? index + 1 : index;
-			float frac = pos - index;
-
-			return m_ATanLUT[index] + (frac * (m_ATanLUT[next] - m_ATanLUT[index]));
-		}
-
-		template <typename T>
-		inline T Log(T Value) const
-		{
-			ASSERT_ON_FLOATING_TYPE(T);
-
 			if (Value <= 0)
-				return -std::numeric_limits<T>::infinity();
+				return -std::numeric_limits<float>::infinity();
 
-			int n;
-			float f = std::frexp((float)Value, &n);
+			int exponent;
+			const float fraction = std::frexp(Value, &exponent); // 0.5 to 1
 
-			f *= 2.0f;
-			n -= 1;
-
-			float pos = (f - 1.0f) * (LogSize - 1);
-			uint16_t index = (uint16_t)pos;
-			if (index > LogSize - 2)
-				index = LogSize - 2;
-
-			float frac = pos - index;
-
-			float result = m_LogLUT[index] + (frac * (m_LogLUT[index + 1] - m_LogLUT[index]));
-
-			return (T)(result + (n * (float)LOG_NATURAL_2));
+			return m_Log.Get(fraction * 2) + ((exponent - 1) * (float)LOG_NATURAL_2);
 		}
 
 	private:
-		float m_SinLUT[SinSize];
-		float m_TanHLUT[TanHSize];
-		float m_ATanLUT[ATanSize];
-		float m_LogLUT[LogSize];
+		Table<512> m_Sin; // One turn
+		Table<1024> m_TanH;
+		Table<256> m_ATan;
+		Table<512> m_Log;
 	};
 
 	static const LookupTable& GetLUT(void)
 	{
-		static LookupTable lut;
-		return lut;
+		return s_LUT;
 	}
+
+	static inline const LookupTable s_LUT;
 
 public:
 	template <typename T>
@@ -393,6 +375,18 @@ public:
 	}
 
 	template <typename T>
+	static void TanH(T* Buffer, uint16_t Count)
+	{
+		ASSERT_ON_FLOATING_TYPE(T);
+
+		if constexpr (FastMath)
+			GetLUT().TanH(Buffer, Count);
+		else
+			for (uint16_t i = 0; i < Count; ++i)
+				Buffer[i] = std::tanh(Buffer[i]);
+	}
+
+	template <typename T>
 	static T Tan(T Value)
 	{
 		ASSERT_ON_FLOATING_TYPE(T);
@@ -489,6 +483,20 @@ public:
 	static T Sigmoid(T Value)
 	{
 		return (T)0.5 + ((T)0.5 * TanH((T)0.5 * Value));
+	}
+
+	template <typename T>
+	static void Sigmoid(T* Buffer, uint16_t Count)
+	{
+		ASSERT_ON_FLOATING_TYPE(T);
+
+		for (uint16_t i = 0; i < Count; ++i)
+			Buffer[i] *= (T)0.5;
+
+		TanH(Buffer, Count);
+
+		for (uint16_t i = 0; i < Count; ++i)
+			Buffer[i] = (T)0.5 + ((T)0.5 * Buffer[i]);
 	}
 
 	template <typename T, typename U>

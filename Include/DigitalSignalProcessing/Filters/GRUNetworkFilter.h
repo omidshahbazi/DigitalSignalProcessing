@@ -106,22 +106,26 @@ public:
 			for (uint16_t r = 0; r < gateRowCount; ++r)
 				gates[r] += m_InputWeights[r * inputColumnCount] * input;
 
-			T candidateHidden[MaxHiddenSize];
-			Math::MultiplyAdd(candidateHiddenWeights, hiddenSize, hiddenSize, m_Hidden, candidateHiddenBias, candidateHidden);
+			T* resetGate = gates;
+			T* updateGate = &gates[hiddenSize];
 
-			const T* resetGate = gates;
-			const T* updateGate = &gates[hiddenSize];
+			Math::Sigmoid(resetGate, 2 * hiddenSize); // The update gate is right after it
+
+			T candidate[MaxHiddenSize];
+			Math::MultiplyAdd(candidateHiddenWeights, hiddenSize, hiddenSize, m_Hidden, candidateHiddenBias, candidate);
+
+			for (uint8_t j = 0; j < hiddenSize; ++j)
+				candidate[j] = (candidateInputWeights[j * inputColumnCount] * input) + candidateBias[j] + (resetGate[j] * candidate[j]);
+
+			Math::TanH(candidate, hiddenSize);
 
 			T output = m_OutputBias + (m_Skip * input);
 
 			for (uint8_t j = 0; j < hiddenSize; ++j)
 			{
-				const T candidate = Math::TanH((candidateInputWeights[j * inputColumnCount] * input) + candidateBias[j] + (Math::Sigmoid(resetGate[j]) * candidateHidden[j]));
+				m_Hidden[j] = candidate[j] + (updateGate[j] * (m_Hidden[j] - candidate[j]));
 
-				const T h = candidate + (Math::Sigmoid(updateGate[j]) * (m_Hidden[j] - candidate));
-				m_Hidden[j] = h;
-
-				output += m_OutputWeights[j] * h;
+				output += m_OutputWeights[j] * m_Hidden[j];
 			}
 
 			// Restart from silence instead of breaking the rest of the chain
