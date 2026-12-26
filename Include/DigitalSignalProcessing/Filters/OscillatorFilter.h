@@ -33,16 +33,6 @@ public:
 		SetFunction([](T Value) { return (T)Math::Sin(Value * (T)Math::TWO_PI_VALUE); });
 	}
 
-	//void SetTriangleWaveFunction(void)
-	//{
-	//	SetFunction([](T Value) { return (T)Math::Triangle(Value); });
-	//}
-
-	//void SetSawtoothWaveFunction(void)
-	//{
-	//	SetFunction([](T Value) { return (T)Math::Sawtooth(Value); });
-	//}
-
 	void SetSquareWaveFunction(void)
 	{
 		SetFunction([](T Value) { return (T)(Value < 0.5 ? 1 : -1); });
@@ -86,11 +76,17 @@ public:
 
 	T Process(void)
 	{
-		T value = m_Function(Math::Moderate(m_Phase + m_PhaseOffset, 1));
+		T value = m_Function(WrapPhase(m_Phase + m_PhaseOffset));
 
-		m_Phase = Math::Moderate(m_Phase + m_DeltaPhase, 1);
+		m_Phase = WrapPhase(m_Phase + m_DeltaPhase);
 
 		return value;
+	}
+
+private:
+	static float WrapPhase(float Value)
+	{
+		return (Value >= 1 ? Value - 1 : Value);
 	}
 
 private:

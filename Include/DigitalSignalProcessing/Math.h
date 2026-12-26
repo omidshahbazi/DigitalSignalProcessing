@@ -249,6 +249,9 @@ public:
 		ASSERT_ON_NOT_FLOATING_TYPE(U);
 		ASSERT_ON_NOT_FLOATING_TYPE(V);
 
+		if (Value >= Min && Value <= Max)
+			return Value;
+
 		T rangeSize = Max - Min + 1;
 
 		if (Value < Min)
@@ -282,7 +285,7 @@ public:
 	}
 
 	template <typename T, typename U>
-	static auto Lerp(T Min, U Max, float Time) -> decltype(Min* Max)
+	static auto Lerp(T Min, U Max, float Time) -> decltype(Min* Max * Time)
 	{
 		Time = Clamp01(Time);
 
@@ -290,7 +293,7 @@ public:
 	}
 
 	template <typename T, typename U>
-	static auto ExponentialLerp(T Min, U Max, float Time) -> decltype(Min* Max)
+	static auto ExponentialLerp(T Min, U Max, float Time) -> decltype(Min* Max * Time)
 	{
 		return Min * Power(Max / Min, Time);
 	}

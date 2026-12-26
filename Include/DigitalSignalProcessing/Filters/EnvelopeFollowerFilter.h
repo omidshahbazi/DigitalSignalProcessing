@@ -59,7 +59,7 @@ public:
 	{
 		Value = Math::Absolute(Value);
 
-		double currentSlope = ((m_Envelope > Value) ? m_ReleaseSlope : m_AttackSlope);
+		float currentSlope = ((m_Envelope > Value) ? m_ReleaseSlope : m_AttackSlope);
 
 		m_Envelope = LinearGain::Interpolate(Value, m_Envelope, currentSlope, true);
 
@@ -70,9 +70,9 @@ protected:
 	float m_AttackTime;
 	float m_ReleaseTime;
 
-	double m_RatioMultiplier;
-	double m_AttackSlope;
-	double m_ReleaseSlope;
+	float m_RatioMultiplier;
+	float m_AttackSlope;
+	float m_ReleaseSlope;
 
 	LinearGain m_Envelope;
 };

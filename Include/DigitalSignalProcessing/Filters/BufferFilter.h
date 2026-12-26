@@ -116,7 +116,7 @@ public:
 		m_IsLastSample = (m_WriteBufferIndex + 1 == m_BufferLength);
 
 		m_WriteBufferIndex = Math::Wrap(m_WriteBufferIndex + 1, 0, m_BufferLength - 1);
-		m_ReadBufferIndex = Math::Wrap(m_ReadBufferIndex + (m_Reverse ? -1 : 1), 0, m_BufferLength - 1);
+		m_ReadBufferIndex = Math::Wrap(m_ReadBufferIndex + (m_Reverse ? m_BufferLength - 1 : 1), 0, m_BufferLength - 1);
 	}
 
 	void Process(T* Buffer, uint8_t Count) override

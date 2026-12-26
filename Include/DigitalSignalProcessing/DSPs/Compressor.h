@@ -42,7 +42,7 @@ public:
 	{
 		m_Ratio = Value;
 
-		m_RatioValue = Math::Lerp(1, 10, m_Ratio);
+		m_ReductionPower = (1 / Math::Lerp(1, 10, m_Ratio)) - 1;
 	}
 	float GetRatio(void) const
 	{
@@ -52,6 +52,7 @@ public:
 	void SetThreshold(cc_dBGain<MIN_GAIN_VALUE, NORMAL_GAIN_VALUE> Value)
 	{
 		m_Threshold = Value;
+		m_LinearThreshold = m_Threshold;
 	}
 	dBGain GetThreshold(void) const
 	{
@@ -61,6 +62,7 @@ public:
 	void SetMakeupGain(cc_dBGain<NORMAL_GAIN_VALUE, 24> Value)
 	{
 		m_MakeupGain = Value;
+		m_LinearMakeupGain = m_MakeupGain;
 	}
 	dBGain GetMakeupGain(void) const
 	{
@@ -71,24 +73,24 @@ public:
 	{
 		for (uint8_t i = 0; i < Count; ++i)
 		{
-			dBGain envelop = (LinearGain)m_EnvelopeFollowerFilter.Process(Math::Absolute(Buffer[i]));
+			const float envelope = m_EnvelopeFollowerFilter.Process(Buffer[i]);
 
-			dBGain gainReduction;
-			if (envelop > m_Threshold)
-				gainReduction = dBGain(((1 / m_RatioValue) - 1) * (envelop - m_Threshold));
+			float gain = m_LinearMakeupGain;
+			if (envelope > m_LinearThreshold)
+				gain *= Math::Power(envelope / m_LinearThreshold, m_ReductionPower);
 
-			LinearGain totalGain = gainReduction + m_MakeupGain;
-
-			Buffer[i] *= totalGain;
+			Buffer[i] *= gain;
 		}
 	}
 
 private:
 	EnvelopeFollowerFilter<T, SampleRate> m_EnvelopeFollowerFilter;
 	float m_Ratio;
-	float m_RatioValue;
+	float m_ReductionPower;
 	dBGain m_Threshold;
+	LinearGain m_LinearThreshold;
 	dBGain m_MakeupGain;
+	LinearGain m_LinearMakeupGain;
 };
 
 #endif
