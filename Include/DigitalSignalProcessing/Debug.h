@@ -146,6 +146,7 @@ public:
 	} while (false)
 #endif
 
+#define ASSERT_VALUE_EQUAL(Value, Constraint)     ASSERT_VALUE_COMPARE(Value, ==, Constraint)
 #define ASSERT_VALUE_NOT_EQUAL(Value, Constraint)     ASSERT_VALUE_COMPARE(Value, !=, Constraint)
 #define ASSERT_VALUE_GREATER(Value, Constraint)       ASSERT_VALUE_COMPARE(Value, >,  Constraint)
 #define ASSERT_VALUE_GREATER_EQUAL(Value, Constraint) ASSERT_VALUE_COMPARE(Value, >=, Constraint)
