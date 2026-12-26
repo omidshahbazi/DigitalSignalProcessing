@@ -52,19 +52,13 @@ protected:
 		return (Value > -OutputLimit && Value < OutputLimit);
 	}
 
-	// Bias[Row] = BaseBias[Row] + ConditionKernel[Row] * Values
-	template <uint8_t MaxConditionCount>
-	static void FoldConditions(const T* BaseBias, const T(*ConditionKernel)[MaxConditionCount], uint16_t RowCount, const T* Values, uint8_t ConditionCount, T* Bias)
+	// Bias + ConditionWeights * Conditions, for one row
+	static T FoldConditions(T Bias, const float* ConditionWeights, const T* Conditions, uint8_t ConditionCount)
 	{
-		for (uint16_t r = 0; r < RowCount; ++r)
-		{
-			T bias = BaseBias[r];
+		for (uint8_t i = 0; i < ConditionCount; ++i)
+			Bias += ConditionWeights[i] * Conditions[i];
 
-			for (uint8_t i = 0; i < ConditionCount; ++i)
-				bias += ConditionKernel[r][i] * Values[i];
-
-			Bias[r] = bias;
-		}
+		return Bias;
 	}
 };
 

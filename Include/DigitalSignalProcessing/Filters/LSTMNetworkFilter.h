@@ -23,60 +23,48 @@ public:
 private:
 	static constexpr uint8_t GateCount = 4;
 	static constexpr uint16_t MaxRowCount = GateCount * MaxHiddenSize;
-	static constexpr uint16_t MaxColumnCount = 1 + MaxHiddenSize;
 
 public:
 	LSTMNetworkFilter(void)
 		: m_HiddenSize(0),
 		m_ConditionCount(0),
+		m_InputWeights(nullptr),
+		m_HiddenWeights(nullptr),
+		m_InputBias(nullptr),
+		m_HiddenBias(nullptr),
+		m_OutputWeights(nullptr),
 		m_OutputBias(0),
-		m_Skip(0)
+		m_Skip(0),
+		m_Bias{}
 	{
 		ClearState();
 	}
 
+	// The weights are not copied, so they have to stay in memory as long as the model is in use
 	void SetData(const Data& Value)
 	{
 		AssertData(Value, MaxHiddenSize, MaxConditionCount);
 
-		// Bypass while the weights change
+		// Bypass while the model changes
 		m_HiddenSize = 0;
 
-		const uint8_t hiddenSize = Value.HiddenSize;
-		const uint8_t conditionCount = Value.ConditionCount;
-		const uint16_t rowCount = GateCount * hiddenSize;
-		const uint16_t inputColumnCount = 1 + conditionCount;
+		m_ConditionCount = Value.ConditionCount;
 
-		for (uint16_t r = 0; r < rowCount; ++r)
-		{
-			const float* inputRow = &Value.InputWeights[r * inputColumnCount];
-			const float* hiddenRow = &Value.HiddenWeights[r * hiddenSize];
-			T* kernelRow = &m_Kernel[r * (1 + hiddenSize)];
+		m_InputWeights = Value.InputWeights;
+		m_HiddenWeights = Value.HiddenWeights;
+		m_InputBias = Value.InputBias;
+		m_HiddenBias = Value.HiddenBias;
 
-			kernelRow[0] = inputRow[0];
-			for (uint8_t j = 0; j < hiddenSize; ++j)
-				kernelRow[1 + j] = hiddenRow[j];
-
-			for (uint8_t i = 0; i < conditionCount; ++i)
-				m_ConditionKernel[r][i] = inputRow[1 + i];
-
-			m_BaseBias[r] = Value.InputBias[r] + Value.HiddenBias[r];
-		}
-
-		for (uint8_t j = 0; j < hiddenSize; ++j)
-			m_OutputWeights[j] = Value.OutputWeights[j];
-
+		m_OutputWeights = Value.OutputWeights;
 		m_OutputBias = Value.OutputBias;
 		m_Skip = Value.Skip;
 
-		m_ConditionCount = conditionCount;
-
 		const T zeroConditions[MaxConditionCount] = {};
-		FoldConditions(m_BaseBias, m_ConditionKernel, rowCount, zeroConditions, conditionCount, m_Bias);
+		UpdateBias(zeroConditions, Value.HiddenSize);
 
 		ClearState();
 
-		m_HiddenSize = hiddenSize;
+		m_HiddenSize = Value.HiddenSize;
 	}
 
 	void SetBypass(void)
@@ -91,7 +79,7 @@ public:
 	{
 		ASSERT(m_HiddenSize != 0, "No model is set");
 
-		FoldConditions(m_BaseBias, m_ConditionKernel, GateCount * m_HiddenSize, Values, m_ConditionCount, m_Bias);
+		UpdateBias(Values, m_HiddenSize);
 	}
 
 	void Process(T* Buffer, uint8_t Count) override
@@ -100,15 +88,18 @@ public:
 		if (hiddenSize == 0)
 			return;
 
-		T* hidden = &m_State[1];
+		const uint16_t rowCount = GateCount * hiddenSize;
+		const uint8_t inputColumnCount = 1 + m_ConditionCount;
 
 		for (uint8_t n = 0; n < Count; ++n)
 		{
 			const T input = Buffer[n];
-			m_State[0] = input;
 
 			T gates[MaxRowCount];
-			Math::MultiplyAdd(m_Kernel, GateCount * hiddenSize, 1 + hiddenSize, m_State, m_Bias, gates);
+			Math::MultiplyAdd(m_HiddenWeights, rowCount, hiddenSize, m_Hidden, m_Bias, gates);
+
+			for (uint16_t r = 0; r < rowCount; ++r)
+				gates[r] += m_InputWeights[r * inputColumnCount] * input;
 
 			const T* inputGate = gates;
 			const T* forgetGate = &gates[hiddenSize];
@@ -123,7 +114,7 @@ public:
 				m_Cell[j] = cell;
 
 				const T h = Math::Sigmoid(outputGate[j]) * Math::TanH(cell);
-				hidden[j] = h;
+				m_Hidden[j] = h;
 
 				output += m_OutputWeights[j] * h;
 			}
@@ -140,29 +131,45 @@ public:
 	}
 
 private:
+	// Folds everything that doesn't change per sample into one bias per row
+	void UpdateBias(const T* Conditions, uint8_t HiddenSize)
+	{
+		const uint16_t rowCount = GateCount * HiddenSize;
+		const uint8_t inputColumnCount = 1 + m_ConditionCount;
+
+		for (uint16_t r = 0; r < rowCount; ++r)
+		{
+			const T bias = m_InputBias[r] + m_HiddenBias[r];
+
+			m_Bias[r] = FoldConditions(bias, &m_InputWeights[(r * inputColumnCount) + 1], Conditions, m_ConditionCount);
+		}
+	}
+
 	void ClearState(void)
 	{
-		for (uint8_t i = 0; i < MaxColumnCount; ++i)
-			m_State[i] = 0;
-
 		for (uint8_t i = 0; i < MaxHiddenSize; ++i)
+		{
+			m_Hidden[i] = 0;
 			m_Cell[i] = 0;
+		}
 	}
 
 private:
 	uint8_t m_HiddenSize; // 0 in bypass
 	uint8_t m_ConditionCount;
 
-	T m_Kernel[MaxRowCount * MaxColumnCount]; // [Row][Input | Hidden]
-	T m_ConditionKernel[MaxRowCount][MaxConditionCount];
-	T m_BaseBias[MaxRowCount]; // bias_ih + bias_hh
-	T m_Bias[MaxRowCount]; // m_BaseBias with the conditions folded in
+	// The model, owned by the caller of SetData
+	const float* m_InputWeights; // [Row][Input | Conditions]
+	const float* m_HiddenWeights; // [Row][Hidden]
+	const float* m_InputBias;
+	const float* m_HiddenBias;
+	const float* m_OutputWeights;
+	float m_OutputBias;
+	float m_Skip;
 
-	T m_OutputWeights[MaxHiddenSize];
-	T m_OutputBias;
-	T m_Skip;
+	T m_Bias[MaxRowCount]; // m_InputBias + m_HiddenBias with the conditions folded in
 
-	T m_State[MaxColumnCount]; // [Input | Hidden], the vector m_Kernel multiplies
+	T m_Hidden[MaxHiddenSize];
 	T m_Cell[MaxHiddenSize];
 };
 
