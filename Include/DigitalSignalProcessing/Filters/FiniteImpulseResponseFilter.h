@@ -40,6 +40,8 @@ public:
 #else
 		m_DelayLine = Memory::Allocate<T>(MaxTaps, true);
 #endif
+
+		SetBypass();
 	}
 
 	void SetData(NotNull<const float> Data, oc_uint16_t<0, MaxTaps> Length)
@@ -70,9 +72,6 @@ public:
 #ifdef ARM_SIMD_FINITE_IMPULSE_RESPONSE
 		arm_fir_f32(&m_Instance, Buffer, Buffer, Count);
 #else
-		if (m_Coefficients == nullptr)
-			return;
-
 		for (uint8_t n = 0; n < Count; n++)
 		{
 			m_DelayLine[m_WriteIndex] = Buffer[n];
