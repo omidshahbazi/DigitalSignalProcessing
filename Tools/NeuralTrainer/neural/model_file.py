@@ -1,4 +1,4 @@
-"""Writes the model file that the Line1 app reads."""
+"""Writes the model file that the app reads."""
 
 import json
 

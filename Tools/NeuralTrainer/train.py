@@ -1,6 +1,7 @@
 """Trains a neural model from recordings of a pedal or an amp.
 
-    python train.py example.json
+    python train.py --input example.json
+    python train.py --input example.json --output Models --epochs 100
 """
 
 import argparse
@@ -16,13 +17,15 @@ from neural.training import train
 
 def main():
     parser = argparse.ArgumentParser(description="Trains a neural model")
-    parser.add_argument("config", type=Path, help="JSON file that describes the model and its recordings")
-    parser.add_argument("--epochs", type=int, default=300, help="maximum number of passes over the recordings")
+    parser.add_argument("--input", type=Path, required=True, help="JSON file that describes the model and its recordings")
+    parser.add_argument("--output", type=Path, help="folder of the new model (default: Models, next to the input)")
+    parser.add_argument("--epochs", type=int, default=300, help="maximum number of passes over the recordings (default: 300)")
     arguments = parser.parse_args()
 
-    config = load_config(arguments.config)
-    output_path = arguments.config.parent / "Models" / f"{config.name}.json"
-    output_path.parent.mkdir(exist_ok=True)
+    config = load_config(arguments.input)
+    output_folder = arguments.output or arguments.input.parent / "Models"
+    output_folder.mkdir(parents=True, exist_ok=True)
+    output_path = output_folder / f"{config.name}.json"
 
     recordings = [load_recording(recording) for recording in config.recordings]
     training_set, validation_set = split_recordings(recordings)

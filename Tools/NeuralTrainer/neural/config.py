@@ -6,8 +6,23 @@ from pathlib import Path
 
 from .network import UNIT_TYPES
 
+_LIMITS_PATH = Path(__file__).parent.parent / "config.json"
+_DEFAULT_LIMITS = {
+    "max_hidden_size": 12,
+    "max_parameter_count": 5,
+    "max_name_length": 15,
+}
+
+
+def _load_limits():
+    if not _LIMITS_PATH.exists():
+        _LIMITS_PATH.write_text(json.dumps(_DEFAULT_LIMITS, indent="\t") + "\n", encoding="utf-8")
+
+    return json.loads(_LIMITS_PATH.read_text(encoding="utf-8"))
+
+
 # Limits of the device, keep config.json the same as Common.h
-_LIMITS = json.loads((Path(__file__).parent.parent / "config.json").read_text(encoding="utf-8"))
+_LIMITS = _load_limits()
 MAX_HIDDEN_SIZE = _LIMITS["max_hidden_size"]
 MAX_PARAMETER_COUNT = _LIMITS["max_parameter_count"]
 MAX_NAME_LENGTH = _LIMITS["max_name_length"]
