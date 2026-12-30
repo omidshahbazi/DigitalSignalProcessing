@@ -1,5 +1,6 @@
 .visualgdb
 VisualGDB
 x64
+__pycache__
 *.vcxproj.user
 ~AutoRecover.*
