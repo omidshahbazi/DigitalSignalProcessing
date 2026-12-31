@@ -37,12 +37,12 @@ class Constrained
 public:
 	Constrained(void) = delete;
 
-	Constrained(T Value)
+	constexpr Constrained(T Value)
 		: m_Value{ Validate(Value) }
 	{}
 
 	template<typename... OtherConstraints>
-	Constrained(Constrained<T, OtherConstraints...> Other)
+	constexpr Constrained(Constrained<T, OtherConstraints...> Other)
 		: m_Value{ Validate(static_cast<T>(Other)) }
 	{}
 
@@ -59,19 +59,19 @@ public:
 		return *this;
 	}
 
-	operator T(void) const
+	constexpr operator T(void) const
 	{
 		return m_Value;
 	}
 
 private:
 	template<typename Constraint>
-	static void Validate(T Value)
+	static constexpr void Validate(T Value)
 	{
 		ASSERT(Constraint::Check(Value), "Expected [%g] %s [%g]", static_cast<double>(Value), Constraint::Operator, Constraint::Value);
 	}
 
-	static T Validate(T Value)
+	static constexpr T Validate(T Value)
 	{
 		(Validate<Constraints>(Value), ...);
 
