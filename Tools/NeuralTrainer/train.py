@@ -2,25 +2,37 @@
 
     python train.py --input example.json
     python train.py --input example.json --output Models --epochs 100
+
+With --create-defaults it only makes config.json, which has the limits of the device, and examples of the input,
+next to this script. Files that are already there are kept.
 """
 
 import argparse
+import sys
 from pathlib import Path
 
 from neural.audio import load_recording
 from neural.config import load_config
 from neural.dataset import split_recordings
+from neural.defaults import create_defaults
 from neural.model_file import save_model
 from neural.network import Network
 from neural.training import train
 
 
 def main():
+    needed = "--create-defaults" not in sys.argv
+
     parser = argparse.ArgumentParser(description="Trains a neural model")
-    parser.add_argument("--input", type=Path, required=True, help="JSON file that describes the model and its recordings")
+    parser.add_argument("--input", type=Path, required=needed, help="JSON file that describes the model and its recordings")
     parser.add_argument("--output", type=Path, help="folder of the new model (default: Models, next to the input)")
     parser.add_argument("--epochs", type=int, default=300, help="maximum number of passes over the recordings (default: 300)")
+    parser.add_argument("--create-defaults", action="store_true", help="only make config.json and examples of the input")
     arguments = parser.parse_args()
+
+    if arguments.create_defaults:
+        create_defaults()
+        return
 
     config = load_config(arguments.input)
     output_folder = arguments.output or arguments.input.parent / "Models"

@@ -6,26 +6,15 @@ from pathlib import Path
 
 from .network import UNIT_TYPES
 
-_LIMITS_PATH = Path(__file__).parent.parent / "config.json"
-_DEFAULT_LIMITS = {
-    "max_hidden_size": 12,
-    "max_parameter_count": 5,
-    "max_name_length": 15,
-}
+LIMITS_PATH = Path(__file__).resolve().parent.parent / "config.json"
 
 
-def _load_limits():
-    if not _LIMITS_PATH.exists():
-        _LIMITS_PATH.write_text(json.dumps(_DEFAULT_LIMITS, indent="\t") + "\n", encoding="utf-8")
-
-    return json.loads(_LIMITS_PATH.read_text(encoding="utf-8"))
-
-
-# Limits of the device, keep config.json the same as Common.h
-_LIMITS = _load_limits()
-MAX_HIDDEN_SIZE = _LIMITS["max_hidden_size"]
-MAX_PARAMETER_COUNT = _LIMITS["max_parameter_count"]
-MAX_NAME_LENGTH = _LIMITS["max_name_length"]
+@dataclass
+class Limits:
+    """Limits of the device, keep config.json the same as Common.h"""
+    max_hidden_size: int
+    max_parameter_count: int
+    max_name_length: int
 
 
 @dataclass
@@ -45,6 +34,7 @@ class Config:
 
 
 def load_config(path):
+    limits = _load_limits()
     data = json.loads(path.read_text(encoding="utf-8"))
 
     try:
@@ -58,9 +48,21 @@ def load_config(path):
     except KeyError as error:
         raise ValueError(f"{path.name}: {error} is missing") from None
 
-    _check(config)
+    _check(config, limits)
 
     return config
+
+
+def _load_limits():
+    if not LIMITS_PATH.exists():
+        raise ValueError(f"{LIMITS_PATH} is missing, --create-defaults makes it")
+
+    data = json.loads(LIMITS_PATH.read_text(encoding="utf-8"))
+
+    try:
+        return Limits(data["max_hidden_size"], data["max_parameter_count"], data["max_name_length"])
+    except KeyError as error:
+        raise ValueError(f"{LIMITS_PATH.name}: {error} is missing") from None
 
 
 def _read_recording(item, parameters, folder):
@@ -75,18 +77,18 @@ def _read_recording(item, parameters, folder):
         values=[float(values[parameter]) for parameter in parameters])
 
 
-def _check(config):
-    if not 1 <= len(config.name) <= MAX_NAME_LENGTH:
-        raise ValueError(f"name must have 1 to {MAX_NAME_LENGTH} characters")
+def _check(config, limits):
+    if not 1 <= len(config.name) <= limits.max_name_length:
+        raise ValueError(f"name must have 1 to {limits.max_name_length} characters")
 
     if config.unit_type not in UNIT_TYPES:
         raise ValueError(f"unit_type must be one of {list(UNIT_TYPES)}")
 
-    if config.hidden_size not in range(4, MAX_HIDDEN_SIZE + 1, 4):
-        raise ValueError(f"hidden_size must be a multiple of 4 up to {MAX_HIDDEN_SIZE}")
+    if config.hidden_size not in range(4, limits.max_hidden_size + 1, 4):
+        raise ValueError(f"hidden_size must be a multiple of 4 up to {limits.max_hidden_size}")
 
-    if len(config.parameters) > MAX_PARAMETER_COUNT:
-        raise ValueError(f"a model can have at most {MAX_PARAMETER_COUNT} parameters")
+    if len(config.parameters) > limits.max_parameter_count:
+        raise ValueError(f"a model can have at most {limits.max_parameter_count} parameters")
 
     if len(set(config.parameters)) != len(config.parameters):
         raise ValueError("parameter names must be different")
